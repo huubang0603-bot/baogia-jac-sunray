@@ -5938,7 +5938,7 @@ function doPost(e) {
         `).join("");
     }
 
-    // Xuất Excel Tab 2 (100% tiếng Việt, không tiếng Trung, logo chuẩn tỉ lệ, công thức đầy đủ)
+    // Xuất Excel Tab 2 (Khớp 1:1 mẫu trang Web: tắt lưới, header 4 dòng + viền đỏ, khung KH nền xám, bảng có khung Bằng chữ, ghi chú giao hàng, khung tài khoản viền xanh & chữ ký có ngày tháng)
     async function dealerExportQuoteToExcel() {
       if (!dealerQuoteItems.length) {
         showToast("Chưa có phụ tùng nào để xuất Excel!", "warning");
@@ -5955,76 +5955,173 @@ function doPost(e) {
       const custMst = document.getElementById("dl-custMst").value.trim();
       const custPhone = document.getElementById("dl-custPhone").value.trim();
       const dateVal = document.getElementById("dl-quoteDate").value;
-      const dateDisplay = dateVal ? dateVal.split("-").reverse().join("/") : "";
+      const dateParts = dateVal ? dateVal.split("-") : [];
+      const dateDisplay = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : "";
+      const signDateText = dateParts.length === 3
+        ? `Hà Nội, ngày ${dateParts[2]} tháng ${dateParts[1]} năm ${dateParts[0]}`
+        : (document.getElementById("dl-pvSignDate")?.textContent || "Hà Nội, ngày ... tháng ... năm 2026");
 
       const lastColLetter = cfg.showNote ? "J" : "I";
       const visibleColCount = cfg.showNote ? 10 : 9;
 
+      const tableBorder = {
+        top: { style: "thin", color: { argb: "FF334155" } },
+        left: { style: "thin", color: { argb: "FF334155" } },
+        bottom: { style: "thin", color: { argb: "FF334155" } },
+        right: { style: "thin", color: { argb: "FF334155" } }
+      };
+      const cardBorderColor = { argb: "FFCBD5E1" };
+      const cardFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8FAFC" } };
+
       const wb = new ExcelJS.Workbook();
+      wb.creator = "Sunray Viet Nam - JAC Motors";
+      wb.created = new Date();
+
       const ws = wb.addWorksheet("BaoGia_SunrayVN", {
-        views: [{ showGridLines: true }],
-        pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+        views: [{ showGridLines: false }],
+        pageSetup: {
+          paperSize: 9, // A4
+          orientation: "portrait",
+          fitToPage: true,
+          fitToWidth: 1,
+          fitToHeight: 0,
+          margins: { left: 0.35, right: 0.35, top: 0.35, bottom: 0.35, header: 0.15, footer: 0.15 }
+        }
       });
 
       ws.columns = [
-        { width: 6 },   // A: STT
-        { width: 18 },  // B: Mã PT
-        { width: 34 },  // C: Tên vật tư
-        { width: 8 },   // D: ĐVT
-        { width: 8 },   // E: SL
-        { width: 14 },  // F: Đơn giá
-        { width: 15 },  // G: Thành tiền
-        { width: 13 },  // H: VAT
-        { width: 16 },  // I: Tổng tiền
-        { width: cfg.showNote ? 16 : 3 },  // J: Ghi chú
-        { width: 3 }, { width: 3 }, { width: 3 }, { width: 3 },
-        { width: 14 },  // O: Giá gốc có VAT
-        { width: 10 },  // P: Hệ số VAT vào
-        { width: 14 },  // Q: Giá vốn chưa VAT
-        { width: 10 }   // R: Hệ số LN
+        { width: 6 },                       // A: STT
+        { width: 17 },                      // B: Mã PT
+        { width: 32 },                      // C: Tên vật tư
+        { width: 7.5 },                     // D: ĐVT
+        { width: 7 },                       // E: SL
+        { width: 13.5 },                    // F: Đơn giá
+        { width: 14.5 },                    // G: Thành tiền
+        { width: 12.5 },                    // H: VAT
+        { width: 15.5 },                    // I: Tổng tiền
+        { width: cfg.showNote ? 14.5 : 2.5 }, // J: Ghi chú
+        { width: 2.5 }, { width: 2.5 }, { width: 2.5 }, { width: 2.5 },
+        { width: 14 },                      // O: Giá gốc có VAT
+        { width: 10 },                      // P: Hệ số VAT vào
+        { width: 14 },                      // Q: Giá vốn chưa VAT
+        { width: 10 }                       // R: Hệ số LN
       ];
+
+      // 1. HEADER LOGO + THÔNG TIN CÔNG TY 4 DÒNG + GẠCH ĐỎ DƯỚI (Dòng 1–4)
+      ws.getRow(1).height = 22;
+      ws.getRow(2).height = 16;
+      ws.getRow(3).height = 16;
+      ws.getRow(4).height = 19;
 
       try {
         const b64 = dealerLogoBase64.includes("base64,") ? dealerLogoBase64.split("base64,")[1] : dealerLogoBase64;
         const imgId = wb.addImage({ base64: b64, extension: "png" });
         const logoH = 58;
-        const logoW = Math.round(logoH * (dealerLogoRatio || 4));
-        ws.addImage(imgId, { tl: { col: 0, row: 0 }, ext: { width: Math.min(250, logoW), height: logoH } });
+        const logoW = Math.min(232, Math.round(logoH * (dealerLogoRatio || 4)));
+        ws.addImage(imgId, { tl: { col: 0.08, row: 0.25 }, ext: { width: logoW, height: logoH } });
       } catch (e) {}
 
       ws.mergeCells(`D1:${lastColLetter}1`);
       ws.getCell("D1").value = "CÔNG TY TNHH TM SUNRAY VIỆT NAM";
-      ws.getCell("D1").font = { name: "Arial", size: 13, bold: true, color: { argb: "FFB91C1C" } };
-      ws.getCell("D1").alignment = { horizontal: "right" };
+      ws.getCell("D1").font = { name: "Arial", size: 14, bold: true, color: { argb: "FFB91C1C" } };
+      ws.getCell("D1").alignment = { horizontal: "right", vertical: "middle" };
 
       ws.mergeCells(`D2:${lastColLetter}2`);
-      ws.getCell("D2").value = "Địa chỉ: 1369/5 Tỉnh Lộ 43, Phường Tam Bình, TP. Hồ Chí Minh";
-      ws.getCell("D2").font = { name: "Arial", size: 9 };
-      ws.getCell("D2").alignment = { horizontal: "right" };
+      ws.getCell("D2").value = "Địa chỉ: 1369/5 Tỉnh Lộ 43, Phường Tam Bình, Thành Phố Hồ Chí Minh, Việt Nam";
+      ws.getCell("D2").font = { name: "Arial", size: 9, color: { argb: "FF334155" } };
+      ws.getCell("D2").alignment = { horizontal: "right", vertical: "middle" };
 
       ws.mergeCells(`D3:${lastColLetter}3`);
-      ws.getCell("D3").value = "VP Hà Nội: 86 Vũ Đức Thận, P. Việt Hưng, Tp Hà Nội | MST: 0314998886 | Hotline: 0965541277";
-      ws.getCell("D3").font = { name: "Arial", size: 9, bold: true };
-      ws.getCell("D3").alignment = { horizontal: "right" };
+      ws.getCell("D3").value = "VP Hà Nội: 86 Vũ Đức Thận, Phường Việt Hưng, Tp Hà Nội, Việt Nam";
+      ws.getCell("D3").font = { name: "Arial", size: 9, color: { argb: "FF334155" } };
+      ws.getCell("D3").alignment = { horizontal: "right", vertical: "middle" };
 
-      ws.mergeCells(`A5:${lastColLetter}5`);
-      ws.getCell("A5").value = "BẢNG BÁO GIÁ BÁN LINH KIỆN";
-      ws.getCell("A5").font = { name: "Arial", size: 14, bold: true, color: { argb: "FF1E3A8A" } };
-      ws.getCell("A5").alignment = { horizontal: "center" };
+      ws.mergeCells(`D4:${lastColLetter}4`);
+      ws.getCell("D4").value = "MST: 0314998886   |   Hotline: 0965541277";
+      ws.getCell("D4").font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF1E293B" } };
+      ws.getCell("D4").alignment = { horizontal: "right", vertical: "middle" };
 
-      ws.mergeCells("A7:F7"); ws.getCell("A7").value = "Tên khách hàng: " + custName;
-      ws.getCell("G7").value = "MST:";
-      ws.mergeCells(`H7:${lastColLetter}7`);
-      ws.getCell("H7").value = String(custMst);
-      ws.getCell("H7").numFmt = "@";
-      ws.getCell("H7").font = { name: "Arial", size: 10, bold: true };
+      // Đường kẻ đỏ đậm dưới Header (khớp border-b-2 border-red-700)
+      for (let c = 1; c <= visibleColCount; c++) {
+        ws.getCell(4, c).border = { bottom: { style: "medium", color: { argb: "FFB91C1C" } } };
+      }
 
-      ws.mergeCells(`A8:${lastColLetter}8`); ws.getCell("A8").value = "Địa chỉ khách hàng: " + custAddr;
-      ws.mergeCells("A9:F9"); ws.getCell("A9").value = "Hình thức liên lạc: " + custPhone;
-      ws.mergeCells(`G9:${lastColLetter}9`); ws.getCell("G9").value = "Ngày báo giá: " + dateDisplay;
-      [7, 8, 9].forEach(r => { ws.getRow(r).font = { name: "Arial", size: 10 }; });
+      // 2. TIÊU ĐỀ BÁO GIÁ (Dòng 6)
+      ws.getRow(5).height = 8;
+      ws.getRow(6).height = 26;
+      ws.mergeCells(`A6:${lastColLetter}6`);
+      ws.getCell("A6").value = "BẢNG BÁO GIÁ BÁN LINH KIỆN";
+      ws.getCell("A6").font = { name: "Arial", size: 14, bold: true, color: { argb: "FF1E3A8A" } };
+      ws.getCell("A6").alignment = { horizontal: "center", vertical: "middle" };
 
-      const hRowIdx = 11;
+      // 3. KHUNG THÔNG TIN KHÁCH HÀNG NỀN XÁM NHẠT + VIỀN BO (Dòng 8–10)
+      ws.getRow(7).height = 6;
+
+      ws.getRow(8).height = 21;
+      ws.mergeCells(`A8:${lastColLetter}8`);
+      ws.getCell("A8").value = {
+        richText: [
+          { text: "Tên khách hàng: ", font: { name: "Arial", size: 9.5, bold: true, color: { argb: "FF334155" } } },
+          { text: custName || "................................................................", font: { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } } }
+        ]
+      };
+      ws.getCell("A8").alignment = { horizontal: "left", vertical: "middle", wrapText: true, indent: 1 };
+
+      ws.getRow(9).height = custAddr.length > 78 ? 30 : 21;
+      ws.mergeCells(`A9:${lastColLetter}9`);
+      ws.getCell("A9").value = {
+        richText: [
+          { text: "Địa chỉ khách hàng: ", font: { name: "Arial", size: 9.5, bold: true, color: { argb: "FF334155" } } },
+          { text: custAddr || "................................................................", font: { name: "Arial", size: 9.5, color: { argb: "FF1E293B" } } }
+        ]
+      };
+      ws.getCell("A9").alignment = { horizontal: "left", vertical: "middle", wrapText: true, indent: 1 };
+
+      ws.getRow(10).height = 21;
+      ws.mergeCells("A10:C10");
+      ws.getCell("A10").value = {
+        richText: [
+          { text: "MST: ", font: { name: "Arial", size: 9.5, bold: true, color: { argb: "FF334155" } } },
+          { text: custMst || "................", font: { name: "Arial", size: 9.5, bold: true, color: { argb: "FF1E3A8A" } } }
+        ]
+      };
+      ws.getCell("A10").alignment = { horizontal: "left", vertical: "middle", indent: 1 };
+
+      ws.mergeCells("D10:G10");
+      ws.getCell("D10").value = {
+        richText: [
+          { text: "Hình thức liên lạc: ", font: { name: "Arial", size: 9.5, bold: true, color: { argb: "FF334155" } } },
+          { text: custPhone || "................", font: { name: "Arial", size: 9.5, color: { argb: "FF1E293B" } } }
+        ]
+      };
+      ws.getCell("D10").alignment = { horizontal: "left", vertical: "middle" };
+
+      ws.mergeCells(`H10:${lastColLetter}10`);
+      ws.getCell("H10").value = {
+        richText: [
+          { text: "Ngày báo giá: ", font: { name: "Arial", size: 9.5, bold: true, color: { argb: "FF334155" } } },
+          { text: dateDisplay || "../../2026", font: { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } } }
+        ]
+      };
+      ws.getCell("H10").alignment = { horizontal: "right", vertical: "middle" };
+
+      // Tô nền xám nhạt & khung viền ngoài cho khối khách hàng (Dòng 8–10)
+      for (let r = 8; r <= 10; r++) {
+        for (let c = 1; c <= visibleColCount; c++) {
+          const cell = ws.getCell(r, c);
+          cell.fill = cardFill;
+          const b = {};
+          if (r === 8) b.top = { style: "thin", color: cardBorderColor };
+          if (r === 10) b.bottom = { style: "thin", color: cardBorderColor };
+          if (c === 1) b.left = { style: "thin", color: cardBorderColor };
+          if (c === visibleColCount) b.right = { style: "thin", color: cardBorderColor };
+          if (Object.keys(b).length) cell.border = b;
+        }
+      }
+
+      // 4. BẢNG CHI TIẾT PHỤ TÙNG (Dòng 12 trở đi)
+      ws.getRow(11).height = 8;
+      const hRowIdx = 12;
       const headers = [
         "STT", "Mã PT", "Tên vật tư", "ĐVT",
         "SL", "Đơn giá", "Thành tiền", `VAT ${cfg.vatOut}%`, "Tổng tiền"
@@ -6032,16 +6129,17 @@ function doPost(e) {
       if (cfg.showNote) headers.push("Ghi chú");
 
       const hRow = ws.getRow(hRowIdx);
-      hRow.height = 26;
+      hRow.height = 28;
       headers.forEach((h, i) => {
         const cell = hRow.getCell(i + 1);
         cell.value = h;
         cell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FFFFFFFF" } };
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-        cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+        cell.border = tableBorder;
       });
 
+      // Cột tham chiếu nội bộ O-R (nằm ngoài vùng in A1:J...)
       ws.getCell(`O${hRowIdx}`).value = "Giá gốc có VAT";
       ws.getCell(`P${hRowIdx}`).value = "Hệ số VAT vào";
       ws.getCell(`Q${hRowIdx}`).value = "Giá vốn chưa VAT";
@@ -6062,7 +6160,7 @@ function doPost(e) {
         sumTotal += calc.total;
 
         const row = ws.getRow(rIdx);
-        row.height = Math.max(20, Math.ceil(String(item.name || "").length / 34) * 15 + 5);
+        row.height = Math.max(22, Math.ceil(String(item.name || "").length / 32) * 15 + 7);
         row.getCell(1).value = i + 1;
         row.getCell(2).value = item.code || "";
         row.getCell(3).value = item.name || "";
@@ -6086,8 +6184,14 @@ function doPost(e) {
 
         for (let c = 1; c <= visibleColCount; c++) {
           const cell = row.getCell(c);
-          cell.font = { name: "Arial", size: 9.5, bold: c === 9 };
-          cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+          const isBlueNum = (c === 6 || c === 9);
+          cell.font = {
+            name: "Arial",
+            size: 9.5,
+            bold: (c === 1 || c === 5 || c === 6 || c === 9),
+            color: { argb: isBlueNum ? "FF1E3A8A" : (c === 8 ? "FF334155" : "FF0F172A") }
+          };
+          cell.border = tableBorder;
           if (c === 1 || c === 4 || c === 5) cell.alignment = { horizontal: "center", vertical: "middle" };
           else if (c >= 6 && c <= 9) { cell.numFmt = "#,##0"; cell.alignment = { horizontal: "right", vertical: "middle" }; }
           else cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
@@ -6098,6 +6202,7 @@ function doPost(e) {
 
       const endRow = Math.max(startRow, rIdx - 1);
 
+      // Dòng TỔNG
       ws.mergeCells(`A${rIdx}:D${rIdx}`);
       ws.getCell(`A${rIdx}`).value = "TỔNG";
       ws.getCell(`A${rIdx}`).alignment = { horizontal: "center", vertical: "middle" };
@@ -6105,57 +6210,176 @@ function doPost(e) {
       ws.getCell(`G${rIdx}`).value = { formula: `SUM(G${startRow}:G${endRow})`, result: sumAmount };
       ws.getCell(`H${rIdx}`).value = { formula: `SUM(H${startRow}:H${endRow})`, result: sumVat };
       ws.getCell(`I${rIdx}`).value = { formula: `SUM(I${startRow}:I${endRow})`, result: sumTotal };
-      ws.getRow(rIdx).height = 22;
+      ws.getRow(rIdx).height = 24;
       for (let c = 1; c <= visibleColCount; c++) {
         const cell = ws.getRow(rIdx).getCell(c);
-        cell.font = { name: "Arial", size: 9.5, bold: true };
+        cell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: c === 9 ? "FF1E3A8A" : "FF0F172A" } };
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F5F9" } };
-        cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+        cell.border = tableBorder;
         if (c === 5) cell.alignment = { horizontal: "center", vertical: "middle" };
         if (c >= 7 && c <= 9) { cell.numFmt = "#,##0"; cell.alignment = { horizontal: "right", vertical: "middle" }; }
       }
       rIdx++;
 
+      // Dòng TỔNG GỒM VAT
       ws.mergeCells(`A${rIdx}:H${rIdx}`);
       ws.getCell(`A${rIdx}`).value = "TỔNG GỒM VAT:";
       ws.getCell(`A${rIdx}`).alignment = { horizontal: "right", vertical: "middle" };
       ws.getCell(`I${rIdx}`).value = { formula: `I${rIdx - 1}`, result: sumTotal };
       ws.getCell(`I${rIdx}`).numFmt = "#,##0";
       ws.getCell(`I${rIdx}`).alignment = { horizontal: "right", vertical: "middle" };
-      ws.getRow(rIdx).height = 24;
+      ws.getRow(rIdx).height = 25;
       for (let c = 1; c <= visibleColCount; c++) {
         const cell = ws.getRow(rIdx).getCell(c);
         cell.font = { name: "Arial", size: 10.5, bold: true, color: { argb: "FFB91C1C" } };
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF2F2" } };
-        cell.border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+        cell.border = tableBorder;
       }
       rIdx++;
 
+      // Dòng BẰNG CHỮ (NẰM TRONG KHUNG BẢNG GIỐNG HỆT WEB)
       ws.mergeCells(`A${rIdx}:${lastColLetter}${rIdx}`);
-      ws.getCell(`A${rIdx}`).value = "Bằng chữ: " + docSoThanhChu(sumTotal);
-      ws.getCell(`A${rIdx}`).font = { name: "Arial", size: 10, italic: true, bold: true };
-      ws.getRow(rIdx).height = 22;
-      rIdx += 2;
+      ws.getCell(`A${rIdx}`).value = {
+        richText: [
+          { text: "Bằng chữ: ", font: { name: "Arial", size: 9.5, italic: true, bold: true, color: { argb: "FF1E293B" } } },
+          { text: docSoThanhChu(sumTotal), font: { name: "Arial", size: 9.5, italic: true, bold: true, color: { argb: "FF1E3A8A" } } }
+        ]
+      };
+      ws.getCell(`A${rIdx}`).alignment = { horizontal: "left", vertical: "middle", wrapText: true, indent: 1 };
+      ws.getRow(rIdx).height = 23;
+      for (let c = 1; c <= visibleColCount; c++) {
+        ws.getRow(rIdx).getCell(c).border = tableBorder;
+      }
+      rIdx++;
 
-      const bankChoice = document.getElementById("dl-cfgBankSelect").value;
-      const banks = bankChoice === "both" ? [DEALER_BANK_ACCOUNTS.vietinbank, DEALER_BANK_ACCOUNTS.vpbank] : [DEALER_BANK_ACCOUNTS[bankChoice]];
-      banks.forEach(b => {
+      // 5. ĐƯỜNG KẺ NGĂN CÁCH + GHI CHÚ GIAO HÀNG & THANH TOÁN (GIỐNG HỆT WEB)
+      ws.getRow(rIdx).height = 10;
+      for (let c = 1; c <= visibleColCount; c++) {
+        ws.getCell(rIdx, c).border = { bottom: { style: "thin", color: cardBorderColor } };
+      }
+      rIdx++;
+
+      ws.getRow(rIdx).height = 20;
+      ws.mergeCells(`A${rIdx}:${lastColLetter}${rIdx}`);
+      ws.getCell(`A${rIdx}`).value = "GHI CHÚ GIAO HÀNG & THANH TOÁN:";
+      ws.getCell(`A${rIdx}`).font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF1E3A8A" } };
+      ws.getCell(`A${rIdx}`).alignment = { horizontal: "left", vertical: "middle" };
+      rIdx++;
+
+      const notesRich = [
+        [
+          { text: "•  Báo giá có hiệu lực trong vòng ", font: { name: "Arial", size: 9, color: { argb: "FF334155" } } },
+          { text: "07 ngày", font: { name: "Arial", size: 9, bold: true, color: { argb: "FF0F172A" } } },
+          { text: " kể từ ngày lập báo giá.", font: { name: "Arial", size: 9, color: { argb: "FF334155" } } }
+        ],
+        [
+          { text: "•  Thanh toán 100% trước khi giao hàng hoặc theo thỏa thuận hợp đồng đại lý.", font: { name: "Arial", size: 9, color: { argb: "FF334155" } } }
+        ],
+        [
+          { text: "•  Liên hệ xác nhận đơn hàng & giao nhận: ", font: { name: "Arial", size: 9, color: { argb: "FF334155" } } },
+          { text: "Hotline 0965541277", font: { name: "Arial", size: 9, bold: true, color: { argb: "FF0F172A" } } },
+          { text: ".", font: { name: "Arial", size: 9, color: { argb: "FF334155" } } }
+        ]
+      ];
+      notesRich.forEach(rt => {
+        ws.getRow(rIdx).height = 17;
         ws.mergeCells(`A${rIdx}:${lastColLetter}${rIdx}`);
-        ws.getCell(`A${rIdx}`).value = `TK: ${b.holder} | STK: ${b.number} | ${b.bank}`;
-        ws.getCell(`A${rIdx}`).font = { name: "Arial", size: 9.5, bold: true };
+        ws.getCell(`A${rIdx}`).value = { richText: rt };
+        ws.getCell(`A${rIdx}`).alignment = { horizontal: "left", vertical: "middle", indent: 1 };
         rIdx++;
       });
 
-      rIdx += 1;
+      // 6. KHUNG THÔNG TIN TÀI KHOẢN CHUYỂN KHOẢN (NỀN XÁM + VIỀN XANH TRÁI GIỐNG HỆT WEB)
+      ws.getRow(rIdx).height = 6;
+      rIdx++;
+
+      const bankChoice = document.getElementById("dl-cfgBankSelect").value;
+      const banks = bankChoice === "both" ? [DEALER_BANK_ACCOUNTS.vietinbank, DEALER_BANK_ACCOUNTS.vpbank] : [DEALER_BANK_ACCOUNTS[bankChoice]];
+      const bankBoxStart = rIdx;
+
+      ws.getRow(rIdx).height = 20;
+      ws.mergeCells(`A${rIdx}:${lastColLetter}${rIdx}`);
+      ws.getCell(`A${rIdx}`).value = "Thông tin tài khoản chuyển khoản:";
+      ws.getCell(`A${rIdx}`).font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF1E293B" } };
+      ws.getCell(`A${rIdx}`).alignment = { horizontal: "left", vertical: "middle", indent: 1 };
+      rIdx++;
+
+      banks.forEach(b => {
+        ws.getRow(rIdx).height = 18;
+        ws.mergeCells(`A${rIdx}:${lastColLetter}${rIdx}`);
+        ws.getCell(`A${rIdx}`).value = {
+          richText: [
+            { text: "Chủ tài khoản: ", font: { name: "Arial", size: 9, color: { argb: "FF334155" } } },
+            { text: b.holder, font: { name: "Arial", size: 9, bold: true, color: { argb: "FF0F172A" } } }
+          ]
+        };
+        ws.getCell(`A${rIdx}`).alignment = { horizontal: "left", vertical: "middle", indent: 2 };
+        rIdx++;
+
+        ws.getRow(rIdx).height = 18;
+        ws.mergeCells(`A${rIdx}:${lastColLetter}${rIdx}`);
+        ws.getCell(`A${rIdx}`).value = {
+          richText: [
+            { text: "Số tài khoản: ", font: { name: "Arial", size: 9, color: { argb: "FF334155" } } },
+            { text: b.number, font: { name: "Arial", size: 9, bold: true, color: { argb: "FFB91C1C" } } },
+            { text: " — " + b.bank, font: { name: "Arial", size: 9, color: { argb: "FF334155" } } }
+          ]
+        };
+        ws.getCell(`A${rIdx}`).alignment = { horizontal: "left", vertical: "middle", indent: 2 };
+        rIdx++;
+      });
+
+      const bankBoxEnd = rIdx - 1;
+      for (let r = bankBoxStart; r <= bankBoxEnd; r++) {
+        for (let c = 1; c <= visibleColCount; c++) {
+          const cell = ws.getCell(r, c);
+          cell.fill = cardFill;
+          const b = {};
+          if (r === bankBoxStart) b.top = { style: "thin", color: cardBorderColor };
+          if (r === bankBoxEnd) b.bottom = { style: "thin", color: cardBorderColor };
+          if (c === 1) {
+            b.left = r === bankBoxStart
+              ? { style: "thin", color: cardBorderColor }
+              : { style: "medium", color: { argb: "FF2563EB" } };
+          }
+          if (c === visibleColCount) b.right = { style: "thin", color: cardBorderColor };
+          if (Object.keys(b).length) cell.border = b;
+        }
+      }
+
+      // 7. NGÀY THÁNG KÝ & KHU VỰC CHỮ KÝ 2 BÊN (CÓ PHỤ ĐỀ IN NGHIÊNG GIỐNG HỆT WEB)
+      ws.getRow(rIdx).height = 12;
+      rIdx++;
+
+      ws.getRow(rIdx).height = 20;
+      ws.mergeCells(`A${rIdx}:${lastColLetter}${rIdx}`);
+      ws.getCell(`A${rIdx}`).value = signDateText;
+      ws.getCell(`A${rIdx}`).font = { name: "Arial", size: 9.5, italic: true, color: { argb: "FF475569" } };
+      ws.getCell(`A${rIdx}`).alignment = { horizontal: "right", vertical: "middle" };
+      rIdx++;
+
+      ws.getRow(rIdx).height = 20;
       ws.mergeCells(`A${rIdx}:E${rIdx}`);
       ws.getCell(`A${rIdx}`).value = "ĐẠI DIỆN CÔNG TY TNHH TM SUNRAY VIỆT NAM";
-      ws.getCell(`A${rIdx}`).font = { name: "Arial", size: 10, bold: true };
-      ws.getCell(`A${rIdx}`).alignment = { horizontal: "center" };
+      ws.getCell(`A${rIdx}`).font = { name: "Arial", size: 10, bold: true, color: { argb: "FF1E293B" } };
+      ws.getCell(`A${rIdx}`).alignment = { horizontal: "center", vertical: "middle" };
 
       ws.mergeCells(`F${rIdx}:${lastColLetter}${rIdx}`);
       ws.getCell(`F${rIdx}`).value = "XÁC NHẬN CỦA KHÁCH HÀNG";
-      ws.getCell(`F${rIdx}`).font = { name: "Arial", size: 10, bold: true };
-      ws.getCell(`F${rIdx}`).alignment = { horizontal: "center" };
+      ws.getCell(`F${rIdx}`).font = { name: "Arial", size: 10, bold: true, color: { argb: "FF1E293B" } };
+      ws.getCell(`F${rIdx}`).alignment = { horizontal: "center", vertical: "middle" };
+      rIdx++;
+
+      ws.getRow(rIdx).height = 17;
+      ws.mergeCells(`A${rIdx}:E${rIdx}`);
+      ws.getCell(`A${rIdx}`).value = "(Ký, ghi rõ họ tên & đóng dấu)";
+      ws.getCell(`A${rIdx}`).font = { name: "Arial", size: 9, italic: true, color: { argb: "FF64748B" } };
+      ws.getCell(`A${rIdx}`).alignment = { horizontal: "center", vertical: "middle" };
+
+      ws.mergeCells(`F${rIdx}:${lastColLetter}${rIdx}`);
+      ws.getCell(`F${rIdx}`).value = "(Ký, ghi rõ họ tên)";
+      ws.getCell(`F${rIdx}`).font = { name: "Arial", size: 9, italic: true, color: { argb: "FF64748B" } };
+      ws.getCell(`F${rIdx}`).alignment = { horizontal: "center", vertical: "middle" };
 
       ws.pageSetup.printArea = `A1:${lastColLetter}${rIdx + 5}`;
 
@@ -6168,7 +6392,7 @@ function doPost(e) {
       a.download = `BaoGia_LinhKien_SunrayVN_${safeName}_${dateVal || "2026"}.xlsx`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
-      showToast("Đã xuất file Excel (.xlsx) chuẩn tiếng Việt Sunray Việt Nam!", "success");
+      showToast("Đã xuất file Excel (.xlsx) chuẩn giống 100% mẫu trang web!", "success");
     }
 
     function initDealerApp() {
