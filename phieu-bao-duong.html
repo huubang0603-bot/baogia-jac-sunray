@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đơn Bồi Thường Bảo Hành &amp; Bảo Dưỡng JAC — BM-BH-01-02 (Khớp Báo Giá 100%)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23C8102E'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='24' fill='white'%3EJAC%3C/text%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- SheetJS đọc file Excel báo giá (.xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- heic2any chuyển ảnh HEIC từ iPhone -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <!-- FileSaver.js -->
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+  <!-- docx v8.5.0 xuất file Word .docx -->
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script>
+    if (typeof window.docx === 'undefined') {
+      document.write('<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"><\/script>');
+    }
+  </script>
+
+  <style>
+    :root {
+      --jac-red: #c8102e;
+      --jac-navy: #0f2b46;
+      --yellow-bg: #fff8c5;
+      --yellow-border: #eab308;
+      --blue-bg: #e3f0ff;
+      --blue-border: #3b82f6;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #eef2f6;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Trang A4 xem trước */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      margin: 0 auto 22px auto;
+      padding: 11mm 13mm 10mm 13mm;
+      box-shadow: 0 10px 28px rgba(15, 43, 70, 0.14);
+      box-sizing: border-box;
+      position: relative;
+      font-family: 'Times New Roman', Times, serif;
+      color: #000000;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .a4-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5px solid #000;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+
+    .jac-logo-text {
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 900;
+      font-size: 26px;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .jac-logo-red { color: #c8102e; }
+    .jac-logo-dark { color: #111827; font-weight: 600; font-size: 20px; margin-left: 3px; }
+
+    .bm-code {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5px;
+      text-align: right;
+      line-height: 1.25;
+      color: #111;
+    }
+
+    .a4-footer {
+      margin-top: auto;
+      text-align: center;
+      font-size: 11px;
+      padding-top: 4px;
+    }
+
+    .jac-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12.5px;
+      line-height: 1.3;
+    }
+    .jac-table td, .jac-table th {
+      border: 1px solid #000;
+      padding: 5px 7px;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+
+    /* Quy ước màu vàng / xanh */
+    .field-yellow {
+      background-color: var(--yellow-bg) !important;
+      box-shadow: inset 0 0 0 1.5px var(--yellow-border);
+    }
+    .field-blue {
+      background-color: var(--blue-bg) !important;
+      box-shadow: inset 0 0 0 1.5px var(--blue-border);
+    }
+    .field-yellow:focus, .field-blue:focus, [contenteditable="true"]:focus {
+      outline: 2px solid #0f2b46;
+      outline-offset: -2px;
+    }
+
+    .mark-x-active {
+      background-color: #ffff00;
+      font-weight: bold;
+      padding: 0 2px;
+    }
+    .mark-option {
+      cursor: pointer;
+      padding: 1px 2px;
+      border-radius: 2px;
+    }
+    .mark-option:hover {
+      background-color: #fef08a;
+    }
+
+    /* Lưới 6 ảnh Trang 2 (3 hàng x 2 cột) */
+    .photo-grid {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      flex: 1;
+    }
+    .photo-grid td {
+      border: 1px solid #000;
+      width: 50%;
+      height: 82mm;
+      vertical-align: middle;
+      text-align: center;
+      padding: 4px;
+      position: relative;
+      background-color: #f8fafc;
+    }
+    .photo-slot-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .photo-slot-wrap img {
+      max-width: 100%;
+      max-height: 73mm;
+      object-fit: contain;
+      border-radius: 2px;
+      background: #fff;
+    }
+    .photo-slot-caption {
+      font-size: 10px;
+      font-style: italic;
+      margin-top: 2px;
+      color: #111;
+      line-height: 1.2;
+    }
+    .photo-slot-controls {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      display: none;
+      gap: 3px;
+      background: rgba(15, 43, 70, 0.94);
+      padding: 3px 5px;
+      border-radius: 6px;
+      z-index: 10;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 96%;
+    }
+    .photo-grid td:hover .photo-slot-controls { display: flex; }
+    .photo-ctrl-btn {
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.18);
+      border: none;
+      cursor: pointer;
+    }
+    .photo-ctrl-btn:hover { background: rgba(255,255,255,0.34); }
+    .photo-ctrl-btn.ai-btn { background: #2563eb; }
+    .photo-ctrl-btn.ai-btn:hover { background: #1d4ed8; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      #mainLayout { display: block !important; height: auto !important; overflow: visible !important; }
+      #previewPanel { width: 100% !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+      .a4-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+        border: none !important;
+      }
+      .a4-page:last-child { page-break-after: auto; break-after: auto; }
+      .photo-slot-controls, .photo-empty-hint { display: none !important; }
+      body:not(.keep-colors-print) .field-yellow,
+      body:not(.keep-colors-print) .field-blue {
+        background-color: transparent !important;
+        box-shadow: none !important;
+      }
+      .photo-grid td { background-color: #fff !important; }
+    }
+
+    #toastBox {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 440px;
+    }
+    .toast-item {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      animation: slideIn 0.25s ease;
+      line-height: 1.35;
+    }
+    /* Chế độ gọn khi nhúng trong Tab 3 của trang tổng hợp */
+    body.is-embedded header .embedded-hide { display: none !important; }
+    body.is-embedded header { padding-top: 6px; padding-bottom: 6px; }
+    .only-embedded { display: none; }
+    body.is-embedded .only-embedded { display: inline-flex; }
+
+    @keyframes slideIn {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- HEADER -->
+  <header class="no-print bg-[#0f2b46] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg z-30 shrink-0 border-b-2 border-[#c8102e]">
+    <div class="flex items-center gap-3">
+      <div class="embedded-hide bg-white rounded-lg px-2.5 py-1 flex items-baseline shadow">
+        <span class="font-black text-lg tracking-tight text-[#c8102e]">JAC</span>
+        <span class="font-semibold text-xs text-slate-800 ml-1">MOTORS</span>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold leading-tight">Đơn Bồi Thường Bảo Hành &amp; Bảo Dưỡng JAC (BM-BH-01-02)</h1>
+        <p class="embedded-hide text-[11px] text-slate-300 leading-tight">Khớp 100% Báo Giá VAT (lệch 0 đ) • AI OCR 3 bước • Xuất Word (.docx) • 22 model JAC 2026</p>
+      </div>
+    </div>
+
+    <div class="hidden xl:flex items-center gap-2 text-xs bg-white/10 px-3 py-1 rounded-full">
+      <span class="flex items-center gap-1.5">
+        <span class="inline-block w-3 h-3 rounded-sm bg-[#fff8c5] border border-[#eab308]"></span>
+        Ô vàng = Báo giá / Model xe
+      </span>
+      <span class="text-slate-400">|</span>
+      <span class="flex items-center gap-1.5">
+        <span class="inline-block w-3 h-3 rounded-sm bg-[#e3f0ff] border border-[#3b82f6]"></span>
+        Ô xanh = Từ Ảnh gửi lên
+      </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button onclick="pushWarrantyToMainQuote()" class="only-embedded items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow transition" title="Đẩy Model, Khách hàng và Phụ tùng sang Tab 1 để tạo Báo giá & Xuất kho">
+        📤 Đẩy sang Tab 1 Báo Giá
+      </button>
+      <a href="phieu-bao-duong.html" target="_blank" rel="noopener" class="only-embedded items-center px-2 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium transition no-underline text-white" title="Mở riêng ở tab toàn màn hình">
+        ↗ Tab riêng
+      </a>
+      <button onclick="openPriceModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium transition">
+        ⚙️ Bảng giá gốc
+      </button>
+      <label class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-medium transition cursor-pointer">
+        📊 Nạp Excel Báo giá
+        <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)" />
+      </label>
+      <button onclick="resetAllForm()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium transition">
+        🔄 Làm mới
+      </button>
+      <button onclick="printA4()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold transition">
+        🖨️ In / Xuất PDF
+      </button>
+      <button onclick="exportWordDocx()" class="px-3.5 py-1.5 rounded-lg bg-[#c8102e] hover:bg-red-700 text-xs font-bold shadow transition">
+        📥 Tải file Word (.docx)
+      </button>
+    </div>
+  </header>
+
+  <!-- LAYOUT CHÍNH -->
+  <div id="mainLayout" class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- CỘT TRÁI: ĐIỀU KHIỂN 3 BƯỚC -->
+    <aside class="no-print w-full lg:w-[440px] xl:w-[465px] shrink-0 bg-white border-r border-slate-200 overflow-y-auto p-3.5 space-y-3.5">
+
+      <div class="flex xl:hidden items-center justify-center gap-3 text-[11px] bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-[#fff8c5] border border-[#eab308]"></span> Ô vàng: Báo giá</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-[#e3f0ff] border border-[#3b82f6]"></span> Ô xanh: Từ Ảnh</span>
+      </div>
+
+      <!-- BƯỚC 1: CHỌN MODEL XE & BÁO GIÁ (Ô VÀNG) -->
+      <section class="rounded-xl border-2 border-[#eab308] bg-[#fffdf0] p-3 space-y-2.5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-amber-900 uppercase tracking-wide">🟡 Bước 1: Chọn Model xe &amp; Báo giá</h2>
+          <span class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-semibold">22 model 2026</span>
+        </div>
+
+        <input id="modelSearchInput" type="text" placeholder="🔍 Tìm nhanh model (vd: N900, N350, A5, H360...)"
+          class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+          oninput="filterModelSelect(this.value)" />
+
+        <select id="modelSelect" onchange="onSelectModel(this.value)"
+          class="w-full px-2.5 py-2 text-xs font-semibold rounded-lg border border-amber-400 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <option value="">-- Chọn Model xe JAC --</option>
+        </select>
+
+        <div id="modelNormSummary" class="hidden text-[11px] bg-white/95 rounded-lg border border-amber-200 p-2 space-y-0.5 text-slate-700"></div>
+
+        <div class="grid grid-cols-2 gap-1.5 text-xs pt-0.5">
+          <label class="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="chkEngOil" checked onchange="recalcPartsFromModel()" class="accent-amber-600" />
+            <span>Nhớt máy (VTMB0004)</span>
+          </label>
+          <label class="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="chkGearAxle" checked onchange="recalcPartsFromModel()" class="accent-amber-600" />
+            <span>Nhớt cầu+số (VTMB0003)</span>
+          </label>
+          <label class="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="chkOilFilter" checked onchange="recalcPartsFromModel()" class="accent-amber-600" />
+            <span>Lọc nhớt</span>
+          </label>
+          <label class="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="chkFineFuel" onchange="recalcPartsFromModel()" class="accent-amber-600" />
+            <span>Lọc dầu tinh (BD2/3)</span>
+          </label>
+          <label class="flex items-center gap-1.5 bg-white px-2 py-1 rounded border border-amber-200 cursor-pointer col-span-2">
+            <input type="checkbox" id="chkCoarseFuel" onchange="recalcPartsFromModel()" class="accent-amber-600" />
+            <span>Lọc dầu thô (BD2/3)</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 pt-1">
+          <div>
+            <label class="block text-[10px] font-semibold text-amber-900 mb-0.5">Hệ số giá</label>
+            <input type="number" step="0.01" min="0.01" id="cfgFactor1" value="1.28" oninput="saveConfigAndRecalc()"
+              class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-amber-900 mb-0.5">% Lợi nhuận</label>
+            <input type="number" step="0.01" min="0" id="cfgProfitPct" value="19" oninput="saveConfigAndRecalc()"
+              class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-amber-900 mb-0.5">Tiền công (đ)</label>
+            <input type="number" step="10000" min="0" id="cfgLaborCost" value="300000" oninput="onLaborChange(this.value)"
+              class="w-full px-2 py-1 text-xs rounded border border-amber-300 bg-white font-semibold" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] pt-0.5">
+          <label class="flex items-center gap-1.5 cursor-pointer text-amber-900 font-medium">
+            <input type="checkbox" id="cfgIncludeVat" checked onchange="saveConfigAndRecalc()" class="accent-amber-600" />
+            <span>Giá gồm VAT 8%</span>
+          </label>
+          <button type="button" onclick="resetPriceConfigDefault()"
+            class="text-[10px] font-semibold text-amber-800 hover:text-amber-950 underline">
+            Đặt lại mặc định (1,28 / 19% / VAT 8%)
+          </button>
+        </div>
+
+        <div id="formulaPreviewText" class="text-[10.5px] font-mono bg-amber-100/90 border border-amber-300 text-amber-950 px-2 py-1 rounded-md text-center font-semibold">
+          exVat = round(gốc × 1,28 × 1,19) • Tổng = Thành tiền + round(TT × 8%)
+        </div>
+        <div id="vatBreakdownSummary" class="text-[10.5px] bg-emerald-50 border border-emerald-200 text-emerald-900 px-2 py-1 rounded-md text-center font-medium">
+          Chưa VAT: 0 đ + VAT 8%: 0 đ = <b>0 đ</b> (khớp 100% Tab Báo Giá)
+        </div>
+      </section>
+
+      <!-- BƯỚC 2: CẤU HÌNH AI & ĐẨY ẢNH (Ô XANH) -->
+      <section class="rounded-xl border-2 border-[#3b82f6] bg-[#eff6ff] p-3 space-y-2.5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-blue-900 uppercase tracking-wide">🔵 Bước 2: Đẩy ảnh &amp; AI OCR 3 bước</h2>
+          <span id="uploadedCountBadge" class="text-[10px] bg-blue-200 text-blue-900 px-2 py-0.5 rounded-full font-semibold">0 ảnh</span>
+        </div>
+
+        <!-- Khung Cấu hình AI -->
+        <details id="aiConfigDetails" open class="rounded-lg border border-blue-300 bg-white overflow-hidden">
+          <summary class="px-2.5 py-2 text-[11px] font-bold text-[#0f2b46] bg-blue-100/70 cursor-pointer select-none flex items-center justify-between">
+            <span>🔑 Cấu hình AI (API Key &amp; Model)</span>
+            <span id="apiKeyStatusBadge" class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Chưa nhập Key</span>
+          </summary>
+          <div class="p-2.5 space-y-2 text-[11px]">
+            <p class="text-[10px] text-slate-600 leading-snug">
+              Khi chạy trên <b>Google Sites</b> hoặc mở file HTML trên máy, nhập API Key từ Google AI Studio.
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-semibold underline hover:text-blue-900">Lấy Key miễn phí ↗</a>
+            </p>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Gemini API Key</label>
+              <div class="flex gap-1">
+                <input id="inputApiKey" type="password" placeholder="AIzaSy..." class="flex-1 px-2 py-1 text-[11px] font-mono rounded border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                <button type="button" onclick="toggleApiKeyVisibility()" title="Hiện/ẩn Key"
+                  class="px-2 py-1 rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs">👁️</button>
+                <button type="button" onclick="saveApiKeySettings()"
+                  class="px-2.5 py-1 rounded bg-[#0f2b46] hover:bg-blue-900 text-white text-[10.5px] font-semibold">Lưu Key</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-[10px] font-semibold text-slate-700">Chọn Model Gemini</label>
+                <button type="button" onclick="discoverAvailableModels()" id="btnDiscoverModels"
+                  class="text-[10px] font-semibold text-blue-700 hover:text-blue-900 underline">
+                  🔍 Dò model khả dụng từ Key
+                </button>
+              </div>
+              <select id="selectGeminiModel" onchange="onGeminiModelChange()"
+                class="w-full px-2 py-1 text-[11px] font-medium rounded border border-slate-300 bg-white">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng — ổn định nhất cho OCR tiếng Việt)</option>
+                <option value="gemini-3-flash-preview">gemini-3-flash-preview (Mới — dùng thinkingLevel: minimal)</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro (Chính xác cao nhất — chậm hơn)</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Nhanh — dễ sót chữ nhỏ)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nhanh — dễ sót chữ nhỏ)</option>
+                <option value="custom">Nhập tên model tùy chỉnh...</option>
+              </select>
+              <input id="inputCustomModel" type="text" placeholder="Nhập tên model tùy chỉnh..." oninput="saveApiKeySettings(true)"
+                class="hidden w-full px-2 py-1 text-[11px] font-mono rounded border border-slate-300 bg-white" />
+              <div id="liteModelWarning" class="hidden text-[10px] bg-amber-50 border border-amber-300 text-amber-900 rounded px-2 py-1 leading-snug">
+                ⚠️ Dòng model <b>-lite</b> có thể đọc sót địa chỉ hoặc số khung nhỏ trên đăng ký xe. Khuyên dùng <b>gemini-2.5-flash</b> hoặc <b>gemini-3-flash-preview</b>!
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="testAIConnection()" id="btnTestAI"
+                class="flex-1 py-1.5 rounded bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold transition">
+                🧪 Test kết nối AI
+              </button>
+              <button type="button" onclick="clearSavedApiKey()"
+                class="px-2 py-1.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10.5px] font-medium">
+                Xóa Key
+              </button>
+            </div>
+            <div id="aiTestResultBox" class="hidden text-[10.5px] rounded p-1.5 border leading-snug"></div>
+          </div>
+        </details>
+
+        <!-- Vùng kéo thả nhiều ảnh -->
+        <div id="dropZone"
+          class="border-2 border-dashed border-blue-400 bg-white rounded-xl p-3 text-center cursor-pointer hover:bg-blue-50 transition"
+          onclick="document.getElementById('multiImageInput').click()">
+          <p class="text-xs font-semibold text-blue-800">📷 Kéo-thả hoặc bấm để chọn nhiều ảnh</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">Hỗ trợ JPG, PNG, WEBP, HEIC (Đăng ký xe, Phiếu BD, Tem máy, Số khung, ODO, Đầu xe, Tem cửa)</p>
+          <input type="file" id="multiImageInput" accept="image/*,.heic,.HEIC" multiple class="hidden" onchange="handleMultiImages(event)" />
+        </div>
+
+        <div id="rawThumbnails" class="grid grid-cols-3 gap-1.5 empty:hidden"></div>
+
+        <button id="btnAnalyzeAI" onclick="analyzeImagesWithAI()"
+          class="w-full py-2.5 rounded-lg bg-[#0f2b46] hover:bg-blue-900 text-white text-xs font-bold shadow transition flex items-center justify-center gap-1.5">
+          ✨ Phân tích 3 bước (Chống lỗi JSON + Tự xoay + Multi-Retry)
+        </button>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="copyPromptForWeb()"
+            class="py-1.5 px-2 rounded-lg bg-white hover:bg-blue-100 border border-blue-300 text-blue-900 text-[10.5px] font-semibold transition">
+            📋 Copy Prompt (Gemini Web)
+          </button>
+          <button type="button" onclick="openJsonPasteModal()"
+            class="py-1.5 px-2 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-400 text-emerald-800 text-[10.5px] font-semibold transition">
+            📥 Dán JSON kết quả
+          </button>
+        </div>
+
+        <div id="aiProgressBox" class="hidden space-y-1 bg-white border border-blue-200 rounded-lg p-2">
+          <div id="aiProgressText" class="text-[10.5px] font-medium text-blue-900">Đang xử lý ảnh...</div>
+          <div class="w-full h-1.5 bg-blue-100 rounded-full overflow-hidden">
+            <div id="aiProgressBar" class="h-full bg-[#0f2b46] transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="extractionChecklistBox" class="hidden rounded-lg border border-slate-200 bg-white overflow-hidden">
+          <div class="px-2.5 py-1.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-[10.5px] font-bold text-slate-800">📋 Bảng kiểm tra trích xuất (OCR Checklist)</span>
+            <span id="checklistSummaryBadge" class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">0/10 trường</span>
+          </div>
+          <div id="extractionChecklistContent" class="p-2 text-[10.5px] space-y-1"></div>
+        </div>
+
+        <div id="verifyBadgeBox" class="hidden text-[11px] rounded-lg p-2 font-medium border"></div>
+
+        <details id="rawLogDetails" class="hidden rounded-lg border border-slate-300 bg-slate-900 text-slate-100 overflow-hidden">
+          <summary class="px-2.5 py-1.5 text-[10.5px] font-semibold cursor-pointer bg-slate-800 text-slate-200 select-none">
+            🛠 Xem chi tiết log &amp; JSON thô từ AI
+          </summary>
+          <pre id="rawLogPre" class="p-2.5 text-[10px] font-mono overflow-x-auto max-h-60 whitespace-pre-wrap break-all leading-relaxed text-emerald-300"></pre>
+        </details>
+
+        <button onclick="loadDemoN900Plus()"
+          class="w-full py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-bold transition">
+          🚀 Chạy thử dữ liệu mẫu (N900 E5 - LE748 - 29E-836.77)
+        </button>
+      </section>
+
+      <!-- BƯỚC 3: MÃ ĐƠN & TÙY CHỌN XUẤT -->
+      <section class="rounded-xl border border-slate-300 bg-slate-50 p-3 space-y-2.5 shadow-sm">
+        <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wide">📋 Bước 3: Mã đơn &amp; Tùy chọn xuất</h2>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Chi nhánh</label>
+            <input type="text" id="inputBranchCode" value="HN" oninput="updateClaimCodeFromInputs()"
+              class="w-full px-2 py-1.5 text-xs font-semibold uppercase rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Bảo dưỡng lần</label>
+            <select id="selMaintRound" onchange="onRoundChange(this.value)"
+              class="w-full px-1.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white">
+              <option value="1">BDL1</option>
+              <option value="2">BDL2</option>
+              <option value="3">BDL3</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">STT đơn</label>
+            <input type="text" id="inputClaimSeq" value="01" oninput="updateClaimCodeFromInputs()"
+              class="w-full px-2 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-amber-900 mb-0.5">Mã loại xe (theo Model)</label>
+            <input type="text" id="inputModelCode" value="LE748" oninput="onManualModelCodeChange(this.value)"
+              class="w-full px-2 py-1.5 text-xs font-bold uppercase rounded-lg border-2 border-[#eab308] bg-[#fff8c5] text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-blue-900 mb-0.5">Biển số (từ Trang 1)</label>
+            <input type="text" id="inputPlatePreview" value="" placeholder="29E-836.77" oninput="onManualPlateChange(this.value)"
+              class="w-full px-2 py-1.5 text-xs font-bold uppercase rounded-lg border border-[#3b82f6] bg-[#e3f0ff] text-slate-900" />
+          </div>
+        </div>
+
+        <div class="text-[11px] bg-white rounded-lg border border-slate-200 px-2.5 py-2 text-slate-700 break-all space-y-1">
+          <div>
+            <span class="font-semibold text-slate-500">Mã số đơn (Trang 1):</span>
+            <span id="previewClaimCodeText" class="font-mono font-bold text-[#0f2b46] ml-1">VN261215-HN-01</span>
+          </div>
+          <div>
+            <span class="font-semibold text-slate-500">Tên file tải về:</span>
+            <div id="previewFileName" class="font-mono text-[10.5px] font-bold text-[#c8102e] mt-0.5">VN261215-HN-01-BDL2-LE748-29E-836.77.docx</div>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-800 bg-white px-2.5 py-2 rounded-lg border border-slate-200 cursor-pointer">
+          <input type="checkbox" id="chkKeepColorsExport" onchange="toggleKeepColorsPrint()" class="accent-[#c8102e] w-4 h-4" />
+          <span class="font-medium">Giữ màu vàng/xanh khi xuất Word &amp; In</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="exportWordDocx()"
+            class="py-2 rounded-lg bg-[#c8102e] hover:bg-red-700 text-white text-xs font-bold shadow transition">
+            📥 Xuất Word (.docx)
+          </button>
+          <button type="button" onclick="exportWordFallbackDoc(updateFileNamePreview().replace('.docx','.doc'), document.getElementById('chkKeepColorsExport').checked)"
+            class="py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">
+            📄 Xuất .doc dự phòng
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CỘT PHẢI: XEM TRƯỚC A4 (3 TRANG) -->
+    <main id="previewPanel" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-200/80">
+
+      <!-- TRANG 1 -->
+      <div class="a4-page" id="page1">
+        <div class="a4-header">
+          <div class="jac-logo-text"><span class="jac-logo-red">JAC</span><span class="jac-logo-dark">MOTORS</span></div>
+          <div class="bm-code">BM-BH-01-02<br/>20-2-2019</div>
+        </div>
+
+        <div style="text-align:center; margin: 12px 0 10px 0;">
+          <div style="font-size: 20px; font-weight: bold;">Công ty JAC đơn bồi thường bảo hành</div>
+          <div style="font-size: 19px; font-weight: bold; margin-top: 2px;">JAC 国际公司保修索赔单</div>
+        </div>
+
+        <div style="font-size: 12.5px; margin-bottom: 6px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;">
+          <span>Quốc gia (国家): <b>Việt Nam 越南</b></span>
+          <span>Date: <span id="f_dateTop" contenteditable="true" class="field-blue px-1 rounded" oninput="syncFromEditable('dateTop', this.innerText)"></span> (日期)(D/M/Y)</span>
+          <span>Mã số đơn bồi thường(索赔单号): <span id="f_claimCode" contenteditable="true" class="field-blue px-1 rounded font-bold" oninput="syncFromEditable('claimCode', this.innerText)"></span></span>
+        </div>
+
+        <table class="jac-table">
+          <colgroup>
+            <col style="width: 21%;" />
+            <col style="width: 34%;" />
+            <col style="width: 22%;" />
+            <col style="width: 23%;" />
+          </colgroup>
+          <tr>
+            <td>Đơn vị khách hàng<br/>用户单位</td>
+            <td id="f_companyName" contenteditable="true" class="field-blue" style="text-align:center; font-weight:bold;" oninput="syncFromEditable('companyName', this.innerText)"></td>
+            <td>Họ tên khách hàng<br/>用户姓名</td>
+            <td id="f_customerShortName" contenteditable="true" class="field-blue" style="text-align:center; font-weight:bold;" oninput="syncFromEditable('customerShortName', this.innerText)"></td>
+          </tr>
+          <tr>
+            <td>Địa chỉ khách hàng<br/>用户地址</td>
+            <td id="f_address" contenteditable="true" class="field-blue" oninput="syncFromEditable('address', this.innerText)"></td>
+            <td>Điện thoại khách hàng<br/>用户电话</td>
+            <td id="f_phone" contenteditable="true" class="field-blue" style="text-align:center;" oninput="syncFromEditable('phone', this.innerText)"></td>
+          </tr>
+          <tr>
+            <td colspan="4" style="font-weight:bold; padding: 4px 7px;">Thông tin xe 车辆信息</td>
+          </tr>
+          <tr>
+            <td>Model xe 车型</td>
+            <td id="f_modelName" contenteditable="true" class="field-yellow" style="text-align:center; font-weight:bold;" oninput="syncFromEditable('modelName', this.innerText)"></td>
+            <td>Model động cơ<br/>发动机型号</td>
+            <td id="f_engineModel" contenteditable="true" class="field-blue" style="text-align:center; font-weight:bold;" oninput="syncFromEditable('engineModel', this.innerText)"></td>
+          </tr>
+          <tr>
+            <td>Số khung 底盘号</td>
+            <td id="f_chassisNo" contenteditable="true" class="field-blue" style="text-align:center; font-weight:bold;" oninput="syncFromEditable('chassisNo', this.innerText)"></td>
+            <td>Mã số động cơ<br/>发动机号</td>
+            <td id="f_engineSerial" contenteditable="true" class="field-blue" style="text-align:center; font-weight:bold;" oninput="syncFromEditable('engineSerial', this.innerText)"></td>
+          </tr>
+          <tr>
+            <td>Số (km) đã sử dụng<br/>行驶里程</td>
+            <td id="f_odoKm" contenteditable="true" class="field-blue" style="text-align:center; font-weight:bold;" oninput="syncFromEditable('odoKm', this.innerText)"></td>
+            <td>Ngày bán hàng<br/>销售日期</td>
+            <td id="f_saleDate" contenteditable="true" class="field-blue" style="text-align:center;" oninput="syncFromEditable('saleDate', this.innerText)"></td>
+          </tr>
+          <tr>
+            <td>Ngày xảy ra sự cố<br/>故障日期</td>
+            <td id="f_serviceDate" contenteditable="true" class="field-blue" style="text-align:center;" oninput="syncFromEditable('serviceDate', this.innerText)"></td>
+            <td>Biển số xe 牌照号</td>
+            <td id="f_licensePlate" contenteditable="true" class="field-blue" style="text-align:center; font-weight:bold;" oninput="syncFromEditable('licensePlate', this.innerText)"></td>
+          </tr>
+          <tr>
+            <td colspan="4" style="height: 95px; vertical-align: top; padding: 8px;">
+              <div>Nói rõ chi tiết sự cố và đính kèm hình ảnh bộ phận sự cố</div>
+              <div style="margin-top: 2px;">详细的故障描述并附故障部位图片: &nbsp;&nbsp;<b id="f_detailDesc" contenteditable="true" class="field-blue px-2 py-0.5 rounded" oninput="syncFromEditable('detailDesc', this.innerText)">Bảo dưỡng lần 1</b></div>
+            </td>
+          </tr>
+        </table>
+
+        <div class="a4-footer">- 1 -</div>
+      </div>
+
+      <!-- TRANG 2: 6 ẢNH CÙNG 1 TRANG -->
+      <div class="a4-page" id="page2">
+        <div class="a4-header">
+          <div class="jac-logo-text"><span class="jac-logo-red">JAC</span><span class="jac-logo-dark">MOTORS</span></div>
+          <div class="bm-code">BM-BH-01-02<br/>20-2-2019</div>
+        </div>
+
+        <table class="photo-grid" id="photoGridTable">
+          <tr>
+            <td id="slot-front" data-slot="front"></td>
+            <td id="slot-chassis" data-slot="chassis"></td>
+          </tr>
+          <tr>
+            <td id="slot-odo" data-slot="odo"></td>
+            <td id="slot-engine" data-slot="engine"></td>
+          </tr>
+          <tr>
+            <td id="slot-slip" data-slot="slip"></td>
+            <td id="slot-reg" data-slot="reg"></td>
+          </tr>
+        </table>
+
+        <div class="a4-footer">- 2 -</div>
+      </div>
+
+      <!-- TRANG 3: PHÂN TÍCH, PHỤ TÙNG, CHI PHÍ & KÝ TÊN -->
+      <div class="a4-page" id="page3">
+        <div class="a4-header">
+          <div class="jac-logo-text"><span class="jac-logo-red">JAC</span><span class="jac-logo-dark">MOTORS</span></div>
+          <div class="bm-code">BM-BH-01-02<br/>20-2-2019</div>
+        </div>
+
+        <table class="jac-table" style="font-size: 12px;">
+          <colgroup>
+            <col style="width: 50%;" />
+            <col style="width: 50%;" />
+          </colgroup>
+          <tr>
+            <td style="height: 54px; vertical-align: top;">
+              <div>Phân tích sự cố 故障原因分</div>
+              <div id="f_analysisDesc" contenteditable="true" class="field-blue inline-block px-2 py-0.5 mt-1 font-bold" oninput="syncFromEditable('analysisDesc', this.innerText)">Bảo dưỡng lần 1</div>
+            </td>
+            <td style="height: 54px; vertical-align: top;">
+              <div>Phương án xử lý 处理对策</div>
+              <div id="f_solutionDesc" contenteditable="true" class="mt-1 font-bold" oninput="syncFromEditable('solutionDesc', this.innerText)">Thay nhớt máy, nhớt cầu + số, lọc nhớt</div>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="padding: 5px 7px; line-height: 1.5;" id="roadConditionCell">
+              Khu vực ô tô sử dụng (车辆行驶路面):
+              <span class="mark-option" onclick="selectRoad('town')">thị trấn 市区(<span data-road="town"> </span>)</span>
+              <span class="mark-option" onclick="selectRoad('suburb')">xa lộ 郊区(<span data-road="suburb"> </span>)</span>
+              <span class="mark-option" onclick="selectRoad('mountain')">miền núi 山区(<span data-road="mountain"> </span>)</span>
+              <span class="mark-option" onclick="selectRoad('bumpy')">đường ổ gà 坑凹路面(<span data-road="bumpy"> </span>)</span>
+              <span class="mark-option" onclick="selectRoad('normal')">đường thông thường 一般路面(<span data-road="normal" class="mark-x-active">X</span>)</span>
+              <span class="mark-option" onclick="selectRoad('highway')">đường cao tốc 速路面(<span data-road="highway"> </span>)</span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="padding: 5px 7px; line-height: 1.5;" id="speedConditionCell">
+              Tốc độ xe lúc sự cố 故障时车速:
+              <span class="mark-option" onclick="selectSpeed('idle')">Tốc độ cầm chừng tại chỗ 原地怠速(<span data-speed="idle" class="mark-x-active">X</span>)</span>
+              <span class="mark-option" onclick="selectSpeed('0-30')">0~30KM/h(<span data-speed="0-30"> </span>)</span>
+              <span class="mark-option" onclick="selectSpeed('30-60')">30KM~60KM/h(<span data-speed="30-60"> </span>)</span>
+              <span class="mark-option" onclick="selectSpeed('60-90')">60KM~90KM/h(<span data-speed="60-90"> </span>)</span>
+              <span class="mark-option" onclick="selectSpeed('over90')">Over 90KM/h(<span data-speed="over90"> </span>)</span>
+            </td>
+          </tr>
+        </table>
+
+        <table class="jac-table" style="font-size: 11.5px; margin-top: -1px;">
+          <colgroup>
+            <col style="width: 24%;" />
+            <col style="width: 24%;" />
+            <col style="width: 8%;" />
+            <col style="width: 7%;" />
+            <col style="width: 14%;" />
+            <col style="width: 12%;" />
+            <col style="width: 11%;" />
+          </colgroup>
+          <thead>
+            <tr style="text-align:center; font-weight:bold;">
+              <th>Tên phụ tùng thay đổi<br/>更换件件名</th>
+              <th>Mã số phụ tùng<br/>件号</th>
+              <th>Đơn vị<br/>单</th>
+              <th>SL<br/>数量</th>
+              <th>FOB đơn giá<br/>FOB 单价</th>
+              <th>Giờ công<br/>工时</th>
+              <th>Nguồn phụ tùng<br/>备件来源</th>
+            </tr>
+          </thead>
+          <tbody id="partsTableBody"></tbody>
+        </table>
+
+        <table class="jac-table" style="font-size: 12px; margin-top: -1px;">
+          <colgroup>
+            <col style="width: 24%;" />
+            <col style="width: 20%;" />
+            <col style="width: 28%;" />
+            <col style="width: 28%;" />
+          </colgroup>
+          <tr>
+            <td colspan="2" style="font-weight:bold;">Chi phí bảo hành (VND) 服务费用(越盾)</td>
+            <td rowspan="5" style="vertical-align: top; text-align:center;">JAC ý kiến bảo hành đại diện:<br/>JAC 服务代表意见</td>
+            <td rowspan="5" style="vertical-align: top; text-align:center;">Khách hàng ký tên:<br/>用户签字:</td>
+          </tr>
+          <tr>
+            <td style="text-align:center;">Chi phí phụ tùng<br/>备件金额</td>
+            <td id="f_partsTotal" contenteditable="true" class="field-yellow" style="text-align:right; font-weight:bold; padding-right:8px;" oninput="onManualTotalEdit()">0</td>
+          </tr>
+          <tr>
+            <td style="text-align:center;">Chi phí giờ công<br/>工时金额</td>
+            <td id="f_laborTotal" contenteditable="true" class="field-yellow" style="text-align:right; font-weight:bold; padding-right:8px;" oninput="onManualLaborEdit()">300.000</td>
+          </tr>
+          <tr>
+            <td style="text-align:center; font-weight:bold;">Tổng 合计</td>
+            <td id="f_grandTotal" contenteditable="true" class="field-yellow" style="text-align:right; font-weight:bold; padding-right:8px;">300.000</td>
+          </tr>
+          <tr>
+            <td style="text-align:center;">Chi phí phê duyệt (VND)<br/>审核金额 (越盾)</td>
+            <td id="f_approvedTotal" contenteditable="true" style="text-align:right; padding-right:8px;"></td>
+          </tr>
+          <tr>
+            <td colspan="2" style="height: 85px; vertical-align: top; text-align:center;">
+              Đánh giá cho điểm của khách hàng<br/>客户评分
+            </td>
+            <td colspan="2" style="height: 85px; vertical-align: top; text-align:center;">
+              Ý kiến phản hồi của khách hàng<br/>客户反馈意见
+            </td>
+          </tr>
+        </table>
+
+        <!-- Bảng chữ ký 2 cột không viền căn chỉnh chuẩn mẫu BM-BH-01-02 -->
+        <table style="width:100%; border-collapse:collapse; table-layout:fixed; margin-top:8px; border:none;">
+          <tr>
+            <td style="width:50%; border:none; text-align:center; vertical-align:top; padding:0 6px; font-size:10.5pt; line-height:1.25;">Giám đốc bảo hành 服务经理：</td>
+            <td style="width:50%; border:none; text-align:center; vertical-align:top; padding:0 6px; font-size:10.5pt; line-height:1.25;">
+              <div>Người bồi thường đề nghị 索赔员：</div>
+              <div style="font-weight:bold; margin-top:2px;">(ĐẠI LÝ/ CHI NHÁNH )</div>
+            </td>
+          </tr>
+        </table>
+
+        <div class="a4-footer">- 3 -</div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL BẢNG GIÁ GỐC -->
+  <div id="priceModal" class="no-print fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-[#0f2b46] text-white px-5 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">⚙️ Bảng giá gốc Kho Phụ Tùng JAC Sunray (gồm VAT 8%)</h3>
+        <button onclick="closePriceModal()" class="text-slate-300 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <p class="text-xs text-slate-600">
+          Công thức khóa cứng khớp Excel Sunray: <b>exVat = Math.round(gốc × Hệ số × (1 + %Lợi nhuận/100))</b> → <b>unitPrice = inclVat ? Math.round(exVat × 1,08) : exVat</b>.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+          <div class="flex gap-1">
+            <input id="newPartCode" type="text" placeholder="Mã phụ tùng mới" class="flex-1 border rounded px-2 py-1" />
+            <input id="newPartPrice" type="number" placeholder="Giá gốc VAT 8%" class="w-32 border rounded px-2 py-1" />
+            <button onclick="addNewPartPrice()" class="bg-emerald-600 text-white px-3 py-1 rounded font-semibold">+ Thêm</button>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button onclick="resetPriceDatabase()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1 rounded font-semibold">Reset mặc định</button>
+          </div>
+        </div>
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="text-left p-2">Mã phụ tùng</th>
+                <th class="text-right p-2">Giá gốc (đ)</th>
+                <th class="text-right p-2">exVat (đ)</th>
+                <th class="text-right p-2">Đơn giá bán (đ)</th>
+                <th class="text-center p-2 w-14">Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="priceModalTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 border-t flex justify-end gap-2">
+        <button onclick="closePriceModal()" class="px-4 py-1.5 rounded-lg bg-[#0f2b46] text-white text-xs font-bold">Đóng &amp; Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DÁN JSON DỰ PHÒNG -->
+  <div id="jsonPasteModal" class="no-print fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden">
+      <div class="bg-[#0f2b46] text-white px-5 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">📥 Dán JSON kết quả từ Gemini Web (Không cần API Key)</h3>
+        <button onclick="closeJsonPasteModal()" class="text-slate-300 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <p class="text-xs text-slate-600">
+          Đi qua cùng bộ <code>safeParseJSON</code> + <code>cleanField</code> + <code>cleanDate</code> + <code>splitEngineNumber</code>. Tự lọc dấu <code>```json ... ```</code> và tự sửa JSON bị cắt cụt.
+        </p>
+        <textarea id="jsonPasteTextarea" rows="12" placeholder='{"donVi":"","diaChi":"","soKhung":"","soMayFull":"","bienSo":""}'
+          class="w-full p-2.5 text-xs font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 border-t flex justify-end gap-2">
+        <button onclick="closeJsonPasteModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold">Hủy</button>
+        <button onclick="applyPastedJson()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ Áp dụng vào đơn</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. DỮ LIỆU CHUẨN 22 MODEL XE JAC 2026 & GIÁ KHO SUNRAY (ĐÃ GỒM VAT 8%)
+     *************************************************************************/
+    const DEFAULT_MODELS = [
+      { id: 1, modelCode: "LE743", displayName: "LE743 - N680", aliases: ["N680", "LE743"], engine: "YNF40E1", oilFilter: "Y1305", engineOilQty: 9, gearOilQty: 7, axleOilQty: 7, fuelFine: "", fuelCoarse: "", note: "Hết BD1" },
+      { id: 2, modelCode: "LE744", displayName: "N800, N900 - LE744 (Euro 4)", aliases: ["N800", "N900", "LE744", "ISF3.8S4R168"], engine: "ISF3.8S4R168", oilFilter: "LF17535-AM001", engineOilQty: 9, gearOilQty: 7, axleOilQty: 7, fuelFine: "FF0570600MF-AM001", fuelCoarse: "1105030LG010-AM001", note: "EURO 4" },
+      { id: 3, modelCode: "LE740", displayName: "N650 PLUS - LE740 (Euro 4)", aliases: ["N650 PLUS", "N650PLUS", "LE740"], engine: "ISF3.8S4R168", oilFilter: "LF17535-AM001", engineOilQty: 9, gearOilQty: 7, axleOilQty: 7, fuelFine: "FF0570600MF-AM001", fuelCoarse: "1105030LG010-AM001", note: "EURO 4" },
+      { id: 4, modelCode: "LE37G", displayName: "N350PLUS, N500, N650E5, N750E5 - LE37G", aliases: ["N350PLUS", "N350 PLUS", "N500", "N650E5", "N650 E5", "N750E5", "N750 E5", "LE37G", "D30TCIE1"], engine: "D30TCIE1", oilFilter: "X251313", engineOilQty: 9, gearOilQty: 6, axleOilQty: 6, fuelFine: "1105012LE37G", fuelCoarse: "1105030LE37G", note: "EURO 5" },
+      { id: 5, modelCode: "LE644", displayName: "LE644", aliases: ["LE644"], engine: "HFC4DE1-1C", oilFilter: "1010320FE010", engineOilQty: 9, gearOilQty: 5, axleOilQty: 5, fuelFine: "", fuelCoarse: "", note: "EURO 4" },
+      { id: 6, modelCode: "D8875", displayName: "L250 - D8875", aliases: ["L250", "D8875"], engine: "JE493ZLQ4", oilFilter: "JE1012160TA", engineOilQty: 7, gearOilQty: 4, axleOilQty: 4, fuelFine: "", fuelCoarse: "", note: "EURO 4" },
+      { id: 7, modelCode: "LD0C1", displayName: "N200, N350 - LD0C1", aliases: ["N200", "N350", "LD0C1"], engine: "JE493ZLQ4", oilFilter: "JE1012160TA", engineOilQty: 7, gearOilQty: 4, axleOilQty: 4, fuelFine: "", fuelCoarse: "", note: "EURO 4" },
+      { id: 8, modelCode: "LD30T", displayName: "N200S, N350S - LD30T (Euro 4)", aliases: ["N200S", "N350S", "LD30T", "HFC4DE1-1C"], engine: "HFC4DE1-1C", oilFilter: "1010320FE010-AM001", engineOilQty: 7, gearOilQty: 4, axleOilQty: 4, fuelFine: "1105010LD30J", fuelCoarse: "", note: "EURO 4" },
+      { id: 9, modelCode: "W6001", displayName: "X150 - W6001", aliases: ["X150", "W6001"], engine: "4A1-68C43", oilFilter: "3408022710102/1010301JX1008A", engineOilQty: 7, gearOilQty: 2.5, axleOilQty: 3.5, fuelFine: "", fuelCoarse: "", note: "Hết BD1" },
+      { id: 10, modelCode: "W6001", displayName: "X125 - W6001", aliases: ["X125"], engine: "4A1-68C43", oilFilter: "3408022710102/1010301JX1008A", engineOilQty: 6, gearOilQty: 2.5, axleOilQty: 3.5, fuelFine: "", fuelCoarse: "", note: "Hết BD1" },
+      { id: 11, modelCode: "W6001", displayName: "X5 - W6001", aliases: ["X5"], engine: "4A1-68C43", oilFilter: "3408022710102/1010301JX1008A", engineOilQty: 6, gearOilQty: 2.5, axleOilQty: 3.5, fuelFine: "", fuelCoarse: "", note: "Hết BD1" },
+      { id: 12, modelCode: "R0099", displayName: "Sunray 16 chỗ - R0099 (Euro 5)", aliases: ["SUNRAY", "R0099", "M209", "HFC4DA1-1D"], engine: "HFC4DA1-1D", oilFilter: "1010320FE010", engineOilQty: 7, gearOilQty: 4, axleOilQty: 4, fuelFine: "", fuelCoarse: "", note: "EURO 5" },
+      { id: 13, modelCode: "R008F", displayName: "Sunray 16 chỗ - R008F (Euro 4)", aliases: ["R008F", "HFC4DA1-2C"], engine: "HFC4DA1-2C", oilFilter: "1010320FE010", engineOilQty: 7, gearOilQty: 4, axleOilQty: 4, fuelFine: "", fuelCoarse: "", note: "EURO 4" },
+      { id: 14, modelCode: "D8BT1", displayName: "H350, H360 - D8BT1 (Euro 4)", aliases: ["H350", "H360", "D8BT1", "4B1-82C40"], engine: "4B1-82C40", oilFilter: "3408022710102/1010301JX1008A", engineOilQty: 8, gearOilQty: 3, axleOilQty: 4, fuelFine: "", fuelCoarse: "", note: "EURO 4" },
+      { id: 15, modelCode: "LD3CF", displayName: "N200E5 PRO, N250E5 PRO, N350E5 PRO - LD3CF", aliases: ["N200E5 PRO", "N200S PRO", "N250E5 PRO", "N250S PRO", "N350E5 PRO", "N350S PRO", "N350 PRO", "LD3CF", "LE3CF"], engine: "HFC4DE1-1D", oilFilter: "1010320FE010-AM001, 1010320FD080", engineOilQty: 7, gearOilQty: 4, axleOilQty: 4, fuelFine: "1105010LD30J", fuelCoarse: "", note: "Nhớt E5 CK4" },
+      { id: 16, modelCode: "LD1A3", displayName: "N200SE5, N250SE5, N350SE5, N360SE5 - LD1A3", aliases: ["N200SE5", "N200S E5", "N250SE5", "N250S E5", "N350SE5", "N350S E5", "N360SE5", "N360S E5", "LD1A3", "HFC4DB3-2D"], engine: "HFC4DB3-2D", oilFilter: "1010320FE010-AM001, 1010320FD080", engineOilQty: 7, gearOilQty: 4, axleOilQty: 4, fuelFine: "1105012LD300", fuelCoarse: "1105120W6000-AM001", note: "Nhớt E5 CK4" },
+      { id: 17, modelCode: "G15M5", displayName: "A5 - G15M5 (A5 2 Chân)", aliases: ["A5", "G15M5", "G15H1", "YC4EG200-50"], engine: "A5 2 Chân", oilFilter: "1012010-101-000, 186-1012240/02", engineOilQty: 16, gearOilQty: 12, axleOilQty: 12, fuelFine: "L6500-1105140/04", fuelCoarse: "L6500-1105350/03", note: "" },
+      { id: 18, modelCode: "LE747", displayName: "N750 E5E - LE747", aliases: ["N750 E5E", "N750E5E", "LE747", "YC4S170-50"], engine: "YC4S170-50", oilFilter: "186-1012240/02, 1012010-101-000", engineOilQty: 11, gearOilQty: 7, axleOilQty: 7, fuelFine: "S2000-1105140", fuelCoarse: "1105010E8510-01", note: "Nhớt E5 CK4" },
+      { id: 19, modelCode: "LE748", displayName: "N800 E5, N900 E5, N900 PLUS - LE748", aliases: ["N800 E5", "N800E5", "N900 E5", "N900E5", "N900 PLUS", "N900PLUS", "N800 PLUS", "N800PLUS", "LE748", "B4.5EV210", "B45EV210"], engine: "B4.5EV210", oilFilter: "LF17535-AM001, 4989314-6600", dispFilter: "LF17535-AM001", engineOilQty: 9, gearOilQty: 7, axleOilQty: 7, fuelFine: "FF0570600MF-AM001", fuelCoarse: "FS20217", note: "Nhớt E5 CK4" },
+      { id: 20, modelCode: "D61E2", displayName: "H360 E5 - D61E2", aliases: ["H360 E5", "H360E5", "D61E2", "Q25N-132E50"], engine: "Q25N-132E50", oilFilter: "1010320FE010-AM001, 1010320FD080", engineOilQty: 6, gearOilQty: 3, axleOilQty: 4, fuelFine: "1105012B6544", fuelCoarse: "1105120D8875", note: "Nhớt E5 CK4" },
+      { id: 21, modelCode: "LT271", displayName: "DAWOS - LT271", aliases: ["DAWOS", "LT271", "YCS04220-50"], engine: "YCS04220-50", oilFilter: "S04-1012240-02", engineOilQty: 13, gearOilQty: 7, axleOilQty: 7, fuelFine: "S01100-1105140", fuelCoarse: "", note: "Nhớt E5 CK4" },
+      { id: 22, modelCode: "LE6P0", displayName: "N350SL E5 - LE6P0", aliases: ["N350SL", "N350SL E5", "N350SLE5", "LE6P0"], engine: "HFC4DE1-1D", oilFilter: "1010320FE010-AM001, 1010320FD080", engineOilQty: 8, gearOilQty: 6, axleOilQty: 6, fuelFine: "1105010LD30J", fuelCoarse: "", note: "Nhớt E5 CK4" }
+    ];
+
+    let JAC_MODELS = DEFAULT_MODELS.map(m => ({ ...m }));
+
+    const DEFAULT_PRICES = {
+      "VTMB0004": 81000,
+      "VTMB0003": 75600,
+      "1105012LE37G": 331560,
+      "1105030LE37G": 421200,
+      "1010320FE010-AM001": 50760,
+      "X251313": 87480,
+      "186-1012240": 179280,
+      "LF17535-AM001": 286200,
+      "JE1012160TA": 112320,
+      "1105013LD30J": 655560,
+      "S2000-1105140": 632880,
+      "1105010E8510-01": 376920,
+      "FF0570600MF-AM001": 381240,
+      "FS20217": 918000,
+      "1105012LD300": 394200,
+      "1105120W6000-AM001": 300240,
+      "1109130B5051-AM001": 178200,
+      "1109100E898-2": 409320
+    };
+
+    const SLOT_META = {
+      front: { label: "Đầu xe & biển số", aiType: "dau_xe", isLandscape: false },
+      chassis: { label: "Số khung", aiType: "so_khung", isLandscape: true },
+      odo: { label: "Đồng hồ ODO", aiType: "odo", isLandscape: false },
+      engine: { label: "Tem động cơ", aiType: "tem_may", isLandscape: true },
+      slip: { label: "Phiếu bảo dưỡng miễn phí", aiType: "phieu_bd", isLandscape: true },
+      reg: { label: "Chứng nhận đăng ký xe", aiType: "dang_ky_xe", isLandscape: true }
+    };
+
+    const AI_TYPE_TO_SLOT = {
+      dau_xe: 'front', so_khung: 'chassis', odo: 'odo',
+      tem_may: 'engine', phieu_bd: 'slip', dang_ky_xe: 'reg'
+    };
+
+    const TYPE_LABEL_VN = {
+      dang_ky_xe: 'Đăng ký xe', phieu_bd: 'Phiếu bảo dưỡng', tem_may: 'Tem động cơ',
+      so_khung: 'Số khung', odo: 'Đồng hồ ODO', dau_xe: 'Đầu xe', tem_cua: 'Tem cửa', auto: 'Tự nhận diện'
+    };
+
+    const DEFAULT_CONFIG = { heSo: 1.28, profitPct: 19, inclVat: true, laborFee: 300000 };
+    const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-pro', 'gemini-2.5-flash-lite'];
+
+    let priceDB = { ...DEFAULT_PRICES };
+    let config = { ...DEFAULT_CONFIG };
+    let aiSettings = { apiKey: '', model: 'gemini-2.5-flash', customModel: '' };
+    let uploadedRawImages = []; // { id, name, dataUrl, aiType }
+    let slotPhotos = { front: null, chassis: null, odo: null, engine: null, slip: null, reg: null };
+    let currentParts = [];
+    let lastOcrLog = [];
+    let lastOcrBuckets = {};
+
+    let state = {
+      dateTop: formatToday(),
+      branchCode: "HN",
+      claimSeq: "01",
+      claimCode: `VN${getYYMMDD(formatToday())}-HN-01`,
+      modelCode: "LE748",
+      companyName: "",
+      customerShortName: "",
+      address: "",
+      phone: "",
+      modelId: 19,
+      modelName: "N900 PLUS",
+      engineModel: "",
+      chassisNo: "",
+      engineSerial: "",
+      odoKm: "",
+      saleDate: "",
+      serviceDate: "",
+      licensePlate: "",
+      round: "1",
+      detailDesc: "Bảo dưỡng lần 1",
+      analysisDesc: "Bảo dưỡng lần 1",
+      solutionDesc: "Thay nhớt máy, nhớt cầu + số, lọc nhớt",
+      road: "normal",
+      speed: "idle"
+    };
+
+    /*************************************************************************
+     * 2. KHỞI TẠO & LƯU TRỮ
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      populateModelSelect();
+      document.getElementById('modelSelect').value = "19";
+      onSelectModel("19");
+      renderAllSlots();
+      renderPartsTable();
+      updateFormulaDisplay();
+      syncStateToDOM();
+      setupDropZone();
+      updateClaimCodeFromInputs();
+      updateApiKeyBadge();
+      updateLiteModelWarning();
+    });
+
+    function safePositiveNum(val, fallback) {
+      const n = parseFloat(val);
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    }
+
+    function loadStorage() {
+      try {
+        const sp = localStorage.getItem('jac_bh_priceDB_v4');
+        if (sp) priceDB = JSON.parse(sp);
+      } catch (e) { priceDB = { ...DEFAULT_PRICES }; }
+
+      try {
+        const sc = localStorage.getItem('jac_bh_config_v4');
+        if (sc) {
+          const p = JSON.parse(sc);
+          config.heSo = safePositiveNum(p.heSo, DEFAULT_CONFIG.heSo) || DEFAULT_CONFIG.heSo;
+          config.profitPct = safePositiveNum(p.profitPct, DEFAULT_CONFIG.profitPct);
+          config.laborFee = safePositiveNum(p.laborFee, DEFAULT_CONFIG.laborFee);
+          config.inclVat = typeof p.inclVat === 'boolean' ? p.inclVat : true;
+        }
+      } catch (e) { config = { ...DEFAULT_CONFIG }; }
+
+      // Key lưu tại jac_bh_gemini_key theo đúng yêu cầu
+      try {
+        aiSettings.apiKey = localStorage.getItem('jac_bh_gemini_key') || '';
+        const sm = localStorage.getItem('jac_bh_gemini_model');
+        if (sm) aiSettings.model = sm;
+        const scm = localStorage.getItem('jac_bh_gemini_custom_model');
+        if (scm) aiSettings.customModel = scm;
+      } catch (e) {}
+
+      document.getElementById('cfgFactor1').value = config.heSo;
+      document.getElementById('cfgProfitPct').value = config.profitPct;
+      document.getElementById('cfgIncludeVat').checked = config.inclVat;
+      document.getElementById('cfgLaborCost').value = config.laborFee;
+
+      document.getElementById('inputApiKey').value = aiSettings.apiKey;
+      const sel = document.getElementById('selectGeminiModel');
+      if ([...sel.options].some(o => o.value === aiSettings.model)) sel.value = aiSettings.model;
+      else if (aiSettings.model) { sel.value = 'custom'; aiSettings.customModel = aiSettings.model; }
+      document.getElementById('inputCustomModel').value = aiSettings.customModel || '';
+      document.getElementById('inputCustomModel').classList.toggle('hidden', sel.value !== 'custom');
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem('jac_bh_priceDB_v4', JSON.stringify(priceDB));
+        localStorage.setItem('jac_bh_config_v4', JSON.stringify(config));
+        localStorage.setItem('jac_bh_gemini_key', (aiSettings.apiKey || '').trim());
+        localStorage.setItem('jac_bh_gemini_model', aiSettings.model || 'gemini-2.5-flash');
+        localStorage.setItem('jac_bh_gemini_custom_model', aiSettings.customModel || '');
+      } catch (e) {}
+    }
+
+    function formatToday() {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+    }
+
+    function getYYMMDD(ddmmyyyy) {
+      const m = String(ddmmyyyy || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) {
+        const d = new Date();
+        return `${String(d.getFullYear()).slice(-2)}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+      }
+      return `${m[3].slice(-2)}${m[2].padStart(2,'0')}${m[1].padStart(2,'0')}`;
+    }
+
+    function fmtVND(num) {
+      if (num === null || num === undefined || num === '' || isNaN(num)) return '0';
+      return Math.round(Number(num)).toLocaleString('vi-VN').replace(/,/g, '.');
+    }
+    function parseVND(str) { return Number(String(str || '').replace(/[^\d]/g, '')) || 0; }
+
+    function toast(msg, type = 'info', duration = 4200) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      const colors = { info: 'bg-[#0f2b46]', success: 'bg-emerald-600', warn: 'bg-amber-600', error: 'bg-red-600' };
+      el.className = `toast-item ${colors[type] || colors.info}`;
+      el.innerText = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), duration);
+    }
+
+    function appendLog(msg) {
+      const ts = new Date().toLocaleTimeString('vi-VN');
+      lastOcrLog.push(`[${ts}] ${msg}`);
+      const pre = document.getElementById('rawLogPre');
+      if (pre) pre.textContent = lastOcrLog.join('\n');
+      document.getElementById('rawLogDetails').classList.remove('hidden');
+    }
+
+    /*************************************************************************
+     * 3. BỘ LỌC LÀM SẠCH DỮ LIỆU (cleanField, cleanDate, cleanVIN, splitEngineNumber)
+     *************************************************************************/
+    function cleanField(v) {
+      if (v === null || v === undefined) return '';
+      const s = String(v).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/g, ' ').trim();
+      const lower = s.toLowerCase();
+      const junk = ['null', 'undefined', 'n/a', 'na', 'none', 'unknown', 'không rõ', 'chưa rõ', '...', '-', '--', 'dd/mm/yyyy', 'yyyy-mm-dd', 'dd-mm-yyyy', 'ngày/tháng/năm'];
+      if (!s || junk.includes(lower)) return '';
+      return s;
+    }
+
+    function cleanDate(v) {
+      const s = cleanField(v);
+      if (!s) return '';
+      // "Việt Hưng, ngày 30 tháng 11 năm 2026"
+      const vn = s.match(/ngày\s*(\d{1,2})\s*tháng\s*(\d{1,2})\s*năm\s*(\d{4})/i);
+      if (vn) return validateDateParts(Number(vn[1]), Number(vn[2]), Number(vn[3]));
+      // "2026-11-30" hoặc "2026.11.30"
+      const iso = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+      if (iso) return validateDateParts(Number(iso[3]), Number(iso[2]), Number(iso[1]));
+      // "30/11/2026" hoặc "30/11/26"
+      const dmy = s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+      if (dmy) {
+        let y = Number(dmy[3]);
+        if (y < 100) y += 2000;
+        return validateDateParts(Number(dmy[1]), Number(dmy[2]), y);
+      }
+      return '';
+    }
+
+    function validateDateParts(d, m, y) {
+      if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) return '';
+      if (d < 1 || d > 31 || m < 1 || m > 12 || y < 2000 || y > 2035) return '';
+      return `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
+    }
+
+    function cleanVIN(v) {
+      const s = cleanField(v).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return s;
+    }
+
+    function cleanOdo(v) {
+      const s = cleanField(v);
+      if (!s) return '';
+      // Bỏ qua nếu là số thập phân TRIP (vd 123.4)
+      if (/^\d+[.,]\d+$/.test(s)) return '';
+      return s.replace(/[^\d]/g, '');
+    }
+
+    function cleanPlate(v) {
+      const s = cleanField(v)
+        .toUpperCase()
+        .replace(/\((V|T|X|D)\)/gi, '')
+        .replace(/\s+/g, '')
+        .trim();
+      return s;
+    }
+
+    function cleanPhone(v) {
+      const digits = cleanField(v).replace(/[^\d]/g, '');
+      if (digits.length >= 9 && digits.length <= 11 && digits.startsWith('0')) {
+        return digits.length === 10 ? `${digits.slice(0,4)}.${digits.slice(4,7)}.${digits.slice(7)}` : digits;
+      }
+      return '';
+    }
+
+    function formatShortCustomerName(rawSignName) {
+      const s = cleanField(rawSignName);
+      if (!s) return '';
+      if (/^A\s+/i.test(s)) return s.toUpperCase();
+      const parts = s.split(/\s+/).filter(Boolean);
+      const last = parts[parts.length - 1] || s;
+      return `A ${last.toUpperCase()}`;
+    }
+
+    function splitEngineNumber(fullStr) {
+      const clean = cleanField(fullStr).toUpperCase().replace(/\s+/g, '');
+      if (!clean) return { model: '', serial: '' };
+
+      // Khớp chính xác theo danh sách tiền tố yêu cầu
+      const rules = [
+        { rx: /^B4\.?5EV210/, norm: 'B4.5EV210' },
+        { rx: /^HFC4DE1-?1D/, norm: 'HFC4DE11D' },
+        { rx: /^HFC4DE1-?1C/, norm: 'HFC4DE1-1C' },
+        { rx: /^HFC4DB3-?2D/, norm: 'HFC4DB3-2D' },
+        { rx: /^HFC4DA1-?1D/, norm: 'HFC4DA1-1D' },
+        { rx: /^HFC4DA1-?2C/, norm: 'HFC4DA1-2C' },
+        { rx: /^ISF3\.?8S4R168/, norm: 'ISF3.8S4R168' },
+        { rx: /^D30TCIE1/, norm: 'D30TCIE1' },
+        { rx: /^YC4S170-?50/, norm: 'YC4S170-50' },
+        { rx: /^YCS04220-?50/, norm: 'YCS04220-50' },
+        { rx: /^Q25N-?132E50/, norm: 'Q25N-132E50' },
+        { rx: /^YNF40E1/, norm: 'YNF40E1' },
+        { rx: /^JE493ZLQ4/, norm: 'JE493ZLQ4' },
+        { rx: /^4A1-?68C43/, norm: '4A1-68C43' },
+        { rx: /^4B1-?82C40/, norm: '4B1-82C40' }
+      ];
+      for (const r of rules) {
+        const m = clean.match(r.rx);
+        if (m) {
+          const serial = clean.slice(m[0].length).replace(/^[-_\/]/, '');
+          return { model: r.norm, serial };
+        }
+      }
+      const fb = clean.match(/^([A-Z0-9.\-]{5,14}?)([A-Z]?\d{7,8})$/);
+      if (fb) return { model: fb[1].replace(/[-_\/]$/, ''), serial: fb[2] };
+      return { model: clean, serial: '' };
+    }
+
+    /*************************************************************************
+     * 4. BỘ PHÂN TÍCH JSON CHỐNG SẬP (safeParseJSON + Truncation Repair + Salvage)
+     *************************************************************************/
+    function stripCodeFences(raw) {
+      return String(raw || '')
+        .replace(/^\uFEFF/, '')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+    }
+
+    // Escape ký tự xuống dòng/tab thật nằm bên trong chuỗi JSON
+    function escapeControlCharsInStrings(str) {
+      let out = '';
+      let inStr = false;
+      let esc = false;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (esc) { out += ch; esc = false; continue; }
+        if (ch === '\\' && inStr) { out += ch; esc = true; continue; }
+        if (ch === '"') { inStr = !inStr; out += ch; continue; }
+        if (inStr) {
+          if (ch === '\n') { out += '\\n'; continue; }
+          if (ch === '\r') { out += '\\r'; continue; }
+          if (ch === '\t') { out += '\\t'; continue; }
+        }
+        out += ch;
+      }
+      return out;
+    }
+
+    function removeTrailingCommas(str) {
+      return str.replace(/,\s*([}\]])/g, '$1');
+    }
+
+    // Tự vá JSON bị cắt cụt bằng máy trạng thái (string / escape / stack)
+    function repairTruncatedJSON(input) {
+      let s = escapeControlCharsInStrings(input.trim());
+      let inStr = false;
+      let esc = false;
+      const stack = [];
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (esc) { esc = false; continue; }
+        if (ch === '\\' && inStr) { esc = true; continue; }
+        if (ch === '"') { inStr = !inStr; continue; }
+        if (!inStr) {
+          if (ch === '{' || ch === '[') stack.push(ch);
+          else if ((ch === '}' && stack[stack.length - 1] === '{') || (ch === ']' && stack[stack.length - 1] === '[')) {
+            stack.pop();
+          }
+        }
+      }
+      if (inStr) s += '"';
+      // Bỏ phần tử/key dở dang ở cuối nếu bị cắt ngang sau dấu phẩy hoặc dấu hai chấm
+      s = s.replace(/,\s*"[^"]*"\s*:\s*$/, '');
+      s = s.replace(/,\s*"[^"]*"\s*$/, '');
+      s = s.replace(/:\s*$/, ': ""');
+      s = s.replace(/,\s*$/, '');
+      s = removeTrailingCommas(s);
+      while (stack.length > 0) {
+        const open = stack.pop();
+        s += open === '{' ? '}' : ']';
+      }
+      return removeTrailingCommas(s);
+    }
+
+    // Cứu hộ mảng phân loại bằng bộ quét ngoặc {...}
+    function salvageArrayObjects(str) {
+      const items = [];
+      let depth = 0, start = -1, inStr = false, esc = false;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (esc) { esc = false; continue; }
+        if (ch === '\\' && inStr) { esc = true; continue; }
+        if (ch === '"') { inStr = !inStr; continue; }
+        if (inStr) continue;
+        if (ch === '{') { if (depth === 0) start = i; depth++; }
+        else if (ch === '}') {
+          depth--;
+          if (depth === 0 && start !== -1) {
+            const chunk = str.slice(start, i + 1);
+            try { items.push(JSON.parse(removeTrailingCommas(escapeControlCharsInStrings(chunk)))); } catch (_) {}
+            start = -1;
+          }
+        }
+      }
+      return items;
+    }
+
+    // Cứu hộ key-value bằng Regex nếu object JSON vẫn lỗi
+    function salvageKeyValuesRegex(str) {
+      const obj = {};
+      const rx = /"([a-zA-Z0-9_]+)"\s*:\s*"((?:\\.|[^"\\])*)"/g;
+      let m;
+      while ((m = rx.exec(str)) !== null) {
+        try { obj[m[1]] = JSON.parse(`"${m[2]}"`); }
+        catch (_) { obj[m[1]] = m[2]; }
+      }
+      return obj;
+    }
+
+    function safeParseJSON(rawText, expectArray = false) {
+      let text = stripCodeFences(rawText);
+      if (!text) return { data: expectArray ? [] : {}, repaired: false, method: 'empty' };
+
+      // Cắt lấy từ { hoặc [ đầu tiên đến } hoặc ] cuối cùng
+      const firstObj = text.indexOf('{');
+      const firstArr = text.indexOf('[');
+      let startIdx = -1;
+      if (expectArray && firstArr !== -1) startIdx = firstArr;
+      else if (firstObj !== -1 && (firstArr === -1 || firstObj < firstArr)) startIdx = firstObj;
+      else startIdx = firstArr;
+
+      if (startIdx !== -1) text = text.slice(startIdx);
+      const lastEnd = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'));
+      if (lastEnd !== -1) {
+        const candidateSlice = text.slice(0, lastEnd + 1);
+        const cleaned = removeTrailingCommas(escapeControlCharsInStrings(candidateSlice));
+        try {
+          return { data: JSON.parse(cleaned), repaired: false, method: 'direct' };
+        } catch (_) {}
+      }
+
+      // 1. Thử parse sau khi escape control chars toàn bộ
+      try {
+        const cleaned = removeTrailingCommas(escapeControlCharsInStrings(text));
+        return { data: JSON.parse(cleaned), repaired: true, method: 'escape_clean' };
+      } catch (_) {}
+
+      // 2. Tự vá JSON bị cắt cụt (Truncation Repair)
+      try {
+        const repaired = repairTruncatedJSON(text);
+        return { data: JSON.parse(repaired), repaired: true, method: 'truncation_repair' };
+      } catch (_) {}
+
+      // 3. Cứu hộ mảng Bước 1
+      if (expectArray) {
+        const arr = salvageArrayObjects(text);
+        if (arr.length > 0) return { data: arr, repaired: true, method: 'array_salvage' };
+      }
+
+      // 4. Cứu hộ key-value bằng Regex
+      const kv = salvageKeyValuesRegex(text);
+      if (Object.keys(kv).length > 0) {
+        return { data: kv, repaired: true, method: 'regex_salvage' };
+      }
+
+      throw new Error('Không thể cứu hộ JSON từ phản hồi AI.');
+    }
+
+    /*************************************************************************
+     * 5. MODULE GỌI GEMINI API BỀN VỮNG (thinkingConfig + Thang sửa HTTP 400)
+     *************************************************************************/
+    function getActiveApiKey() { return (aiSettings.apiKey || '').trim(); }
+    function getActiveModelName() {
+      return aiSettings.model === 'custom'
+        ? ((aiSettings.customModel || '').trim() || 'gemini-2.5-flash')
+        : (aiSettings.model || 'gemini-2.5-flash');
+    }
+
+    function updateApiKeyBadge() {
+      const badge = document.getElementById('apiKeyStatusBadge');
+      if (getActiveApiKey()) {
+        badge.innerText = 'Đã lưu Key';
+        badge.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+      } else {
+        badge.innerText = 'Chưa nhập Key';
+        badge.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+      }
+    }
+
+    function updateLiteModelWarning() {
+      const m = getActiveModelName().toLowerCase();
+      document.getElementById('liteModelWarning').classList.toggle('hidden', !m.includes('lite'));
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById('inputApiKey');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function onGeminiModelChange() {
+      const val = document.getElementById('selectGeminiModel').value;
+      aiSettings.model = val;
+      document.getElementById('inputCustomModel').classList.toggle('hidden', val !== 'custom');
+      saveStorage();
+      updateLiteModelWarning();
+    }
+
+    function saveApiKeySettings(silent = false) {
+      aiSettings.apiKey = document.getElementById('inputApiKey').value.trim();
+      aiSettings.model = document.getElementById('selectGeminiModel').value;
+      aiSettings.customModel = document.getElementById('inputCustomModel').value.trim();
+      saveStorage();
+      updateApiKeyBadge();
+      updateLiteModelWarning();
+      if (!silent) toast(`Đã lưu cấu hình AI (Model: ${getActiveModelName()})`, 'success');
+    }
+
+    function clearSavedApiKey() {
+      aiSettings.apiKey = '';
+      document.getElementById('inputApiKey').value = '';
+      saveStorage();
+      updateApiKeyBadge();
+      toast('Đã xóa API Key khỏi trình duyệt.', 'info');
+    }
+
+    function buildGenerationConfig(model, maxOut = 8192) {
+      const m = String(model || '').toLowerCase();
+      const cfg = { maxOutputTokens: maxOut, responseMimeType: 'application/json' };
+      if (m.startsWith('gemini-3')) {
+        // KHÔNG gửi thinkingBudget và KHÔNG gửi temperature cho Gemini 3
+        cfg.thinkingConfig = { thinkingLevel: 'minimal', includeThoughts: false };
+      } else if (m.startsWith('gemini-2.5-flash')) {
+        cfg.thinkingConfig = { thinkingBudget: 0, includeThoughts: false };
+        cfg.temperature = 0;
+      }
+      return cfg;
+    }
+
+    function extractNonThoughtText(json) {
+      const cand = json?.candidates?.[0];
+      const parts = cand?.content?.parts || [];
+      return parts
+        .filter(p => !p.thought && typeof p.text === 'string')
+        .map(p => p.text)
+        .join('\n')
+        .trim();
+    }
+
+    async function callGeminiRobust(contents, modelOverride = null, allowJsonMime = true, maxOut = 8192) {
+      const key = getActiveApiKey();
+      const model = modelOverride || getActiveModelName();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+
+      let genCfg = buildGenerationConfig(model, maxOut);
+      if (!allowJsonMime) delete genCfg.responseMimeType;
+
+      // Thang tự sửa lỗi HTTP 400 (tối đa 4 lần bỏ dần trường bị từ chối)
+      const stripOrder = ['thinkingConfig', 'temperature', 'responseMimeType'];
+      let strippedIdx = 0;
+
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents, generationConfig: genCfg })
+        });
+
+        if (res.ok) {
+          const json = await res.json();
+          const cand = json?.candidates?.[0];
+          const finishReason = cand?.finishReason || 'UNKNOWN';
+          const usage = json?.usageMetadata || {};
+          appendLog(`✓ ${model} | finish=${finishReason} | prompt=${usage.promptTokenCount || 0} out=${usage.candidatesTokenCount || 0} thoughts=${usage.thoughtsTokenCount || 0}`);
+
+          // Nếu chạm trần token, tự gọi lại 1 lần với 16384
+          if (finishReason === 'MAX_TOKENS' && maxOut < 16384) {
+            appendLog(`⚠️ Chạm MAX_TOKENS (${maxOut}), tự động gọi lại với maxOutputTokens=16384...`);
+            return await callGeminiRobust(contents, model, allowJsonMime, 16384);
+          }
+
+          return { json, model, text: extractNonThoughtText(json), finishReason };
+        }
+
+        let errBody = null;
+        try { errBody = await res.json(); } catch (_) {}
+        const errMsg = String(errBody?.error?.message || '');
+
+        if (res.status === 400 && strippedIdx < stripOrder.length) {
+          const low = errMsg.toLowerCase();
+          if (low.includes('thinking') || low.includes('thought')) {
+            delete genCfg.thinkingConfig;
+            appendLog(`↺ HTTP 400: tự bỏ thinkingConfig và gọi lại ${model}`);
+            strippedIdx++;
+            continue;
+          }
+          if (low.includes('temperature')) {
+            delete genCfg.temperature;
+            appendLog(`↺ HTTP 400: tự bỏ temperature và gọi lại ${model}`);
+            strippedIdx++;
+            continue;
+          }
+          if (low.includes('responsemimetype') || low.includes('mime')) {
+            delete genCfg.responseMimeType;
+            appendLog(`↺ HTTP 400: tự bỏ responseMimeType và gọi lại ${model}`);
+            strippedIdx++;
+            continue;
+          }
+          const f = stripOrder[strippedIdx++];
+          delete genCfg[f];
+          appendLog(`↺ HTTP 400: thử bỏ trường ${f} và gọi lại ${model}`);
+          continue;
+        }
+
+        throw new Error(`HTTP ${res.status}: ${errMsg || errBody?.error?.status || 'Lỗi gọi API'}`);
+      }
+      throw new Error(`Không thể gọi ${model} sau nhiều lần tự sửa cấu hình.`);
+    }
+
+    async function callWithFallbackModels(contents, allowJsonMime = true) {
+      const primary = getActiveModelName();
+      const candidates = [primary, ...FALLBACK_MODELS.filter(m => m !== primary)];
+      let lastErr = null;
+      for (const m of candidates) {
+        try {
+          return await callGeminiRobust(contents, m, allowJsonMime, 8192);
+        } catch (err) {
+          lastErr = err;
+          appendLog(`⚠️ Lỗi với ${m}: ${err.message}`);
+          if (err.message.includes('API key') || err.message.includes('PERMISSION_DENIED')) throw err;
+        }
+      }
+      throw lastErr || new Error('Tất cả model đều thất bại.');
+    }
+
+    async function discoverAvailableModels() {
+      saveApiKeySettings(true);
+      const key = getActiveApiKey();
+      if (!key) return toast('Vui lòng nhập Gemini API Key trước khi dò model!', 'warn');
+      const btn = document.getElementById('btnDiscoverModels');
+      btn.disabled = true; btn.innerText = 'Đang dò...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const models = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(n => n.startsWith('gemini'));
+
+        if (!models.length) throw new Error('Không tìm thấy model khả dụng.');
+        models.sort((a, b) => {
+          const rank = x => x === 'gemini-2.5-flash' ? 0 : x === 'gemini-3-flash-preview' ? 1 : x === 'gemini-2.5-pro' ? 2 : x.includes('flash') && !x.includes('lite') ? 3 : 4;
+          return rank(a) - rank(b);
+        });
+
+        const sel = document.getElementById('selectGeminiModel');
+        const prev = getActiveModelName();
+        sel.innerHTML = '';
+        models.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m; opt.textContent = m;
+          sel.appendChild(opt);
+        });
+        const co = document.createElement('option'); co.value = 'custom'; co.textContent = 'Nhập tên model tùy chỉnh...'; sel.appendChild(co);
+        if (models.includes(prev)) sel.value = prev; else sel.value = models[0];
+        aiSettings.model = sel.value; saveStorage(); updateLiteModelWarning();
+        toast(`Đã nạp ${models.length} model khả dụng từ Key!`, 'success');
+      } catch (err) {
+        toast('Lỗi dò model: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.innerText = '🔍 Dò model khả dụng từ Key';
+      }
+    }
+
+    async function testAIConnection() {
+      saveApiKeySettings(true);
+      const box = document.getElementById('aiTestResultBox');
+      const btn = document.getElementById('btnTestAI');
+      btn.disabled = true; btn.innerText = 'Đang kiểm tra...';
+      box.classList.remove('hidden');
+      box.className = 'text-[10.5px] rounded p-1.5 border bg-blue-50 border-blue-200 text-blue-900';
+      box.innerText = `Đang test ${getActiveModelName()}...`;
+      try {
+        const { model, text } = await callWithFallbackModels([{ role: 'user', parts: [{ text: 'Trả lời ngắn: OK' }] }], false);
+        box.className = 'text-[10.5px] rounded p-1.5 border bg-emerald-50 border-emerald-300 text-emerald-800 font-medium';
+        box.innerText = `✅ Kết nối thành công (HTTP 200) với ${model}! Phản hồi: "${(text || 'OK').slice(0, 30)}"`;
+        toast('Test kết nối AI thành công!', 'success');
+      } catch (err) {
+        box.className = 'text-[10.5px] rounded p-1.5 border bg-red-50 border-red-300 text-red-800 font-medium';
+        box.innerText = `❌ ${err.message}`;
+        toast(err.message, 'error', 6000);
+      } finally {
+        btn.disabled = false; btn.innerText = '🧪 Test kết nối AI';
+      }
+    }
+
+    /*************************************************************************
+     * 6. PROMPT OCR TIẾNG VIỆT (CẤM DÙNG "DD/MM/YYYY" TRONG JSON VÍ DỤ!)
+     *************************************************************************/
+    function buildSlotPrompt(type) {
+      if (type === 'dang_ky_xe') {
+        return `Bạn là chuyên gia OCR Chứng nhận đăng ký xe ô tô (cà vẹt) Việt Nam.
+Đọc thật kỹ từng dòng có dấu tiếng Việt trong ảnh. Trường nào không thấy thì để "".
+Trả về JSON duy nhất đúng cấu trúc:
+{"donVi":"","diaChi":"","soLoai":"","soMayFull":"","soKhung":"","bienSo":"","ngayCap":""}
+Hướng dẫn:
+- donVi: tên chủ xe sau "Tên chủ xe(Owner's full name):"
+- diaChi: toàn bộ địa chỉ sau "Địa chỉ (Address):"
+- soLoai: sau "Số loại(Model code):"
+- soMayFull: toàn bộ chuỗi liền nhau sau "Số máy (Engine N°):"
+- soKhung: toàn bộ 17 ký tự VIN sau "Số khung(Chassis N°):"
+- bienSo: biển số sau "Biển số đăng ký", bỏ hậu tố (V), (T), (X)
+- ngayCap: ngày cấp cạnh con dấu đỏ, định dạng ngày/tháng/năm ví dụ 30/11/2026, không có thì để chuỗi rỗng.`;
+      }
+      if (type === 'phieu_bd') {
+        return `Đọc ảnh Phiếu bảo dưỡng miễn phí xe JAC (chữ in + viết tay). Trường nào không thấy thì để "".
+Trả về JSON duy nhất:
+{"baoDuongLan":"","loaiXe":"","soKhung":"","bienSo":"","ngayMua":"","soMayFull":"","donVi":"","hoTenKH":"","diaChi":"","ngayBD":"","dienThoai":"","soKm":""}
+Hướng dẫn:
+- baoDuongLan: chỉ ghi "1", "2", hoặc "3"
+- ngayMua, ngayBD: định dạng ngày/tháng/năm ví dụ 30/11/2026, không có thì để chuỗi rỗng
+- hoTenKH: họ tên người ký viết tay dưới mục "Khách hàng ký ghi rõ họ tên".`;
+      }
+      if (type === 'tem_may') {
+        return `Đọc tem động cơ xe tải (Cummins / JAC / Yuchai / Isuzu). Trả về JSON duy nhất:
+{"modelDongCo":"","maSoDongCo":""}`;
+      }
+      if (type === 'so_khung') {
+        return `Đọc dãy 17 ký tự số khung (VIN) đóng trên sắt-xi xe tải JAC. Trả về JSON duy nhất:
+{"soKhung":""}`;
+      }
+      if (type === 'odo') {
+        return `Đọc đồng hồ ODO xe tải. CHỈ lấy số nguyên tổng km tại dòng ODO, BỎ QUA số TRIP có dấu thập phân. Trả về JSON duy nhất:
+{"soKm":""}`;
+      }
+      if (type === 'dau_xe') {
+        return `Đọc ảnh đầu xe tải JAC. Trả về JSON duy nhất:
+{"bienSo":"","modelXe":""}`;
+      }
+      if (type === 'tem_cua') {
+        return `Đọc tem/decal dán trên cửa xe tải. Trả về JSON duy nhất:
+{"donVi":"","diaChi":"","dienThoai":""}`;
+      }
+      // Chế độ auto (dự phòng khi Bước 1 lỗi hoặc sót ảnh)
+      return `Tự nhận diện loại ảnh chứng từ bảo hành xe tải JAC (dang_ky_xe, phieu_bd, tem_may, so_khung, odo, dau_xe, tem_cua, khac) và trích xuất MỌI thông tin nhìn thấy được. Trường nào không thấy để "".
+Trả về JSON duy nhất:
+{"t":"","donVi":"","diaChi":"","hoTenKH":"","dienThoai":"","modelXe":"","soLoai":"","soKhung":"","soMayFull":"","modelDongCo":"","maSoDongCo":"","bienSo":"","soKm":"","ngayMua":"","ngayCap":"","ngayBD":"","baoDuongLan":""}
+Hướng dẫn:
+- ngayMua, ngayCap, ngayBD: định dạng ngày/tháng/năm ví dụ 30/11/2026, không có thì để chuỗi rỗng.`;
+    }
+
+    /*************************************************************************
+     * 7. QUY TRÌNH 3 BƯỚC KHÔNG DỪNG GIỮA CHỪNG (NO-ABORT PIPELINE)
+     *************************************************************************/
+    function countMeaningfulFields(obj, keys) {
+      if (!obj) return 0;
+      return keys.filter(k => cleanField(obj[k]).length > 0).length;
+    }
+
+    async function runOcrWithRetry(baseUrl, type, onProgress, imgLabel) {
+      const keyMap = {
+        dang_ky_xe: ['diaChi', 'soKhung', 'soMayFull'],
+        phieu_bd: ['ngayBD', 'ngayMua', 'dienThoai', 'hoTenKH'],
+        tem_may: ['maSoDongCo'],
+        auto: ['diaChi', 'soKhung', 'soMayFull', 'maSoDongCo', 'bienSo']
+      };
+      const required = keyMap[type] || [];
+      const retryAngles = ['dang_ky_xe', 'phieu_bd', 'tem_may', 'auto'].includes(type) ? [0, 180, 90, 270] : [0];
+
+      let bestData = {};
+      let bestUrl = baseUrl;
+      let bestScore = -1;
+      let bestDeg = 0;
+
+      for (let i = 0; i < retryAngles.length; i++) {
+        const deg = retryAngles[i];
+        const testUrl = deg === 0 ? baseUrl : await rotateDataUrl(baseUrl, deg);
+        if (i > 0) onProgress(`Thử xoay thêm ${deg}° cho ${imgLabel}...`);
+
+        try {
+          const { text } = await callWithFallbackModels([{
+            role: 'user',
+            parts: [
+              { text: buildSlotPrompt(type) },
+              { inlineData: { mimeType: 'image/jpeg', data: testUrl.split(',')[1] } }
+            ]
+          }], true);
+
+          const parsed = safeParseJSON(text, false);
+          if (parsed.repaired) appendLog(`🔧 Đã tự vá JSON (${parsed.method}) cho ${imgLabel} góc +${deg}°`);
+          const data = parsed.data || {};
+          const score = countMeaningfulFields(data, Object.keys(data));
+          appendLog(`OCR ${imgLabel} (góc +${deg}°, ${score} trường): ${JSON.stringify(data)}`);
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestData = data;
+            bestUrl = testUrl;
+            bestDeg = deg;
+          }
+          if (required.length === 0 || countMeaningfulFields(data, required) === required.length) break;
+          if (type === 'phieu_bd' && score >= 6) break;
+          if (type === 'auto' && score >= 4) break;
+        } catch (err) {
+          appendLog(`⚠️ Lỗi OCR ${imgLabel} (góc +${deg}°): ${err.message}`);
+        }
+      }
+      return { data: bestData, url: bestUrl, deg: bestDeg };
+    }
+
+    function clearOldOcrFields() {
+      state.companyName = "";
+      state.customerShortName = "";
+      state.address = "";
+      state.phone = "";
+      state.engineModel = "";
+      state.chassisNo = "";
+      state.engineSerial = "";
+      state.odoKm = "";
+      state.saleDate = "";
+      state.serviceDate = "";
+      state.dateTop = "";
+      state.licensePlate = "";
+      syncStateToDOM();
+    }
+
+    async function analyzeImagesWithAI() {
+      if (uploadedRawImages.length === 0) return toast('Bạn chưa đẩy ảnh nào lên!', 'warn');
+      saveApiKeySettings(true);
+      lastOcrLog = [];
+      lastOcrBuckets = {};
+      clearOldOcrFields();
+
+      const btn = document.getElementById('btnAnalyzeAI');
+      const pBox = document.getElementById('aiProgressBox');
+      const pText = document.getElementById('aiProgressText');
+      const pBar = document.getElementById('aiProgressBar');
+      const vBox = document.getElementById('verifyBadgeBox');
+
+      btn.disabled = true; btn.classList.add('opacity-60');
+      pBox.classList.remove('hidden'); vBox.classList.add('hidden');
+      pBar.style.width = '8%';
+      pText.innerText = `Bước 1/3: Đang phân loại ${uploadedRawImages.length} ảnh (640px)...`;
+      appendLog(`=== BẮT ĐẦU OCR 3 BƯỚC (${uploadedRawImages.length} ảnh, model: ${getActiveModelName()}) ===`);
+
+      // BƯỚC 1: Phân loại (640px) — TUYỆT ĐỐI KHÔNG DỪNG NẾU LỖI
+      const planMap = new Map();
+      try {
+        const p1Parts = [{
+          text: `Phân loại ${uploadedRawImages.length} ảnh (i từ 0 đến ${uploadedRawImages.length - 1}) và xác định góc xoay r (0, 90, 180, 270 độ theo chiều kim đồng hồ để chữ nằm NGANG xuôi). t thuộc: dang_ky_xe, phieu_bd, tem_may, so_khung, odo, dau_xe, tem_cua, khac. CHỈ trả về JSON mảng ngắn: [{"i":0,"t":"dang_ky_xe","r":90}]`
+        }];
+        for (let i = 0; i < uploadedRawImages.length; i++) {
+          const thumb = await compressDataUrl(uploadedRawImages[i].dataUrl, 640, 0.75);
+          p1Parts.push({ text: `i=${i}` });
+          p1Parts.push({ inlineData: { mimeType: 'image/jpeg', data: thumb.split(',')[1] } });
+        }
+        const { text } = await callWithFallbackModels([{ role: 'user', parts: p1Parts }], true);
+        const res = safeParseJSON(text, true);
+        if (res.repaired) appendLog(`🔧 Bước 1 đã tự vá JSON bằng phương pháp: ${res.method}`);
+        const arr = Array.isArray(res.data) ? res.data : [];
+        arr.forEach(it => {
+          const idx = Number(it.i ?? it.imageIndex);
+          if (Number.isInteger(idx) && idx >= 0 && idx < uploadedRawImages.length) {
+            planMap.set(idx, {
+              t: TYPE_LABEL_VN[it.t || it.type] ? (it.t || it.type) : 'auto',
+              r: [90, 180, 270].includes(Number(it.r ?? it.rotateCwDeg)) ? Number(it.r ?? it.rotateCwDeg) : 0
+            });
+          }
+        });
+        appendLog(`Bước 1 phân loại được ${planMap.size}/${uploadedRawImages.length} ảnh.`);
+      } catch (err) {
+        appendLog(`⚠️ Bước 1 lỗi (${err.message}) — chuyển tất cả ảnh sang chế độ auto ở Bước 2 (KHÔNG DỪNG!).`);
+      }
+
+      // BƯỚC 2: Đọc OCR độ phân giải cao 1800px JPEG 0.90 riêng từng ảnh
+      for (let idx = 0; idx < uploadedRawImages.length; idx++) {
+        const rawImg = uploadedRawImages[idx];
+        const plan = planMap.get(idx) || { t: 'auto', r: 0 };
+        const imgLabel = `ảnh ${idx + 1}/${uploadedRawImages.length} (${TYPE_LABEL_VN[plan.t] || plan.t} - góc ${plan.r}°)`;
+        pBar.style.width = `${Math.round(15 + ((idx + 1) / uploadedRawImages.length) * 75)}%`;
+        pText.innerText = `Đang đọc ${imgLabel}...`;
+
+        try {
+          const highRes = await compressDataUrl(rawImg.dataUrl, 1800, 0.90);
+          const rotated = plan.r ? await rotateDataUrl(highRes, plan.r) : highRes;
+          const { data, url: winUrl } = await runOcrWithRetry(rotated, plan.t, msg => { pText.innerText = msg; }, imgLabel);
+
+          const effectiveType = (plan.t === 'auto' && data.t && TYPE_LABEL_VN[data.t]) ? data.t : plan.t;
+          rawImg.aiType = effectiveType;
+
+          if (!lastOcrBuckets[effectiveType]) lastOcrBuckets[effectiveType] = {};
+          Object.keys(data).forEach(k => {
+            const cleaned = cleanField(data[k]);
+            if (cleaned && !cleanField(lastOcrBuckets[effectiveType][k])) {
+              lastOcrBuckets[effectiveType][k] = cleaned;
+            }
+          });
+
+          const slotKey = AI_TYPE_TO_SLOT[effectiveType];
+          if (slotKey) {
+            slotPhotos[slotKey] = { dataUrl: winUrl, caption: SLOT_META[slotKey].label, aiType: effectiveType };
+          }
+        } catch (err) {
+          appendLog(`❌ Bỏ qua ${imgLabel}: ${err.message}`);
+        }
+      }
+
+      // BƯỚC 3: Gộp theo ưu tiên, tách số máy, đối chiếu chéo & đổ ô vàng
+      pBar.style.width = '95%';
+      pText.innerText = 'Bước 3/3: Gộp dữ liệu theo ưu tiên & khớp Model xe...';
+      const warnings = mergeBucketsToState(lastOcrBuckets);
+      renderAllSlots();
+      renderExtractionChecklist(warnings);
+      pBar.style.width = '100%';
+
+      vBox.classList.remove('hidden');
+      if (warnings.length > 0) {
+        vBox.className = 'text-[11px] rounded-lg p-2 font-medium border bg-amber-50 border-amber-400 text-amber-900';
+        vBox.innerHTML = `⚠️ Đã hoàn tất OCR 3 bước, có lưu ý:<br/>• ${warnings.join('<br/>• ')}`;
+      } else {
+        vBox.className = 'text-[11px] rounded-lg p-2 font-medium border bg-emerald-50 border-emerald-300 text-emerald-800';
+        vBox.innerHTML = `✅ Hoàn tất OCR 3 bước! Số khung: <b>${state.chassisNo || '—'}</b> | Số máy: <b>${state.engineSerial || '—'}</b>`;
+      }
+      toast('Đã hoàn tất phân tích 3 bước & điền vào đơn!', 'success');
+
+      btn.disabled = false; btn.classList.remove('opacity-60');
+      setTimeout(() => pBox.classList.add('hidden'), 600);
+    }
+
+    function mergeBucketsToState(b) {
+      const reg = b.dang_ky_xe || {};
+      const slip = b.phieu_bd || {};
+      const eng = b.tem_may || {};
+      const vinImg = b.so_khung || {};
+      const odo = b.odo || {};
+      const front = b.dau_xe || {};
+      const door = b.tem_cua || {};
+      const auto = b.auto || {};
+      const warnings = [];
+
+      const pick = (...vals) => {
+        for (const v of vals) {
+          const c = cleanField(v);
+          if (c) return c;
+        }
+        return '';
+      };
+
+      const regSplit = splitEngineNumber(reg.soMayFull);
+      const slipSplit = splitEngineNumber(slip.soMayFull);
+      const autoSplit = splitEngineNumber(auto.soMayFull);
+
+      // Thứ tự ưu tiên theo yêu cầu
+      state.companyName = pick(reg.donVi, slip.donVi, door.donVi, auto.donVi);
+      state.address = pick(reg.diaChi, slip.diaChi, door.diaChi, auto.diaChi);
+      state.licensePlate = cleanPlate(pick(reg.bienSo, front.bienSo, slip.bienSo, auto.bienSo));
+      state.chassisNo = cleanVIN(pick(reg.soKhung, vinImg.soKhung, slip.soKhung, auto.soKhung));
+      state.engineModel = pick(eng.modelDongCo, regSplit.model, slipSplit.model, auto.modelDongCo, autoSplit.model);
+      state.engineSerial = pick(eng.maSoDongCo, regSplit.serial, slipSplit.serial, auto.maSoDongCo, autoSplit.serial);
+      state.odoKm = cleanOdo(pick(odo.soKm, slip.soKm, auto.soKm));
+      state.saleDate = cleanDate(pick(slip.ngayMua, reg.ngayCap, auto.ngayMua, auto.ngayCap));
+      const bdDate = cleanDate(pick(slip.ngayBD, auto.ngayBD));
+      state.serviceDate = bdDate;
+      state.dateTop = bdDate;
+      state.phone = cleanPhone(pick(slip.dienThoai, door.dienThoai, auto.dienThoai));
+      state.customerShortName = formatShortCustomerName(pick(slip.hoTenKH, auto.hoTenKH));
+
+      const round = pick(slip.baoDuongLan, auto.baoDuongLan);
+      if (['1', '2', '3'].includes(round)) {
+        state.round = round;
+        document.getElementById('selMaintRound').value = round;
+        state.detailDesc = `Bảo dưỡng lần ${round}`;
+        state.analysisDesc = `Bảo dưỡng lần ${round}`;
+      }
+
+      if (state.chassisNo && state.chassisNo.length !== 17) {
+        warnings.push(`Số khung "${state.chassisNo}" có ${state.chassisNo.length} ký tự (chuẩn VIN là 17 ký tự).`);
+      }
+      if (cleanVIN(reg.soKhung) && cleanVIN(vinImg.soKhung) && cleanVIN(reg.soKhung) !== cleanVIN(vinImg.soKhung)) {
+        warnings.push(`Lệch số khung: Đăng ký (${cleanVIN(reg.soKhung)}) ≠ Sắt-xi (${cleanVIN(vinImg.soKhung)})`);
+      }
+      if (cleanField(eng.maSoDongCo) && regSplit.serial && cleanField(eng.maSoDongCo) !== regSplit.serial) {
+        warnings.push(`Lệch số máy: Tem máy (${eng.maSoDongCo}) ≠ Đăng ký (${regSplit.serial})`);
+      }
+
+      // Cập nhật chú thích ảnh Trang 2
+      if (slotPhotos.front && state.licensePlate) slotPhotos.front.caption = `Đầu xe, biển số ${state.licensePlate}`;
+      if (slotPhotos.chassis && state.chassisNo) slotPhotos.chassis.caption = `Số khung: ${state.chassisNo}`;
+      if (slotPhotos.odo && state.odoKm) slotPhotos.odo.caption = `Đồng hồ ODO: ${state.odoKm} km`;
+      if (slotPhotos.engine && (state.engineModel || state.engineSerial)) slotPhotos.engine.caption = `Tem động cơ: ${state.engineModel} / ${state.engineSerial}`;
+      if (slotPhotos.slip) slotPhotos.slip.caption = `Phiếu bảo dưỡng miễn phí lần ${state.round}`;
+      if (slotPhotos.reg && state.licensePlate) slotPhotos.reg.caption = `Chứng nhận đăng ký xe ${state.licensePlate}`;
+
+      // Tự khớp Model xe JAC 2026 để đổ ô màu vàng
+      const modelHint = pick(reg.soLoai, front.modelXe, slip.loaiXe, auto.modelXe, auto.soLoai);
+      const matchedId = autoMatchModel(modelHint, state.engineModel);
+      if (matchedId) {
+        document.getElementById('modelSelect').value = matchedId;
+        onSelectModel(matchedId);
+      } else if (modelHint) {
+        state.modelName = modelHint;
+      }
+
+      if (state.serviceDate) updateClaimCodeFromInputs();
+      syncStateToDOM();
+      return warnings;
+    }
+
+    function renderExtractionChecklist(warnings = []) {
+      const box = document.getElementById('extractionChecklistBox');
+      const content = document.getElementById('extractionChecklistContent');
+      const badge = document.getElementById('checklistSummaryBadge');
+      box.classList.remove('hidden');
+
+      const checks = [
+        { label: 'Đơn vị khách hàng', val: state.companyName },
+        { label: 'Địa chỉ khách hàng', val: state.address },
+        { label: 'Số khung (VIN)', val: state.chassisNo },
+        { label: 'Model động cơ', val: state.engineModel },
+        { label: 'Mã số động cơ', val: state.engineSerial },
+        { label: 'Biển số xe', val: state.licensePlate },
+        { label: 'Số km (ODO)', val: state.odoKm },
+        { label: 'Ngày bán hàng', val: cleanDate(state.saleDate) },
+        { label: 'Ngày bảo dưỡng', val: cleanDate(state.serviceDate) },
+        { label: 'Điện thoại / Người ký', val: [state.phone, state.customerShortName].filter(Boolean).join(' • ') }
+      ];
+
+      const okCount = checks.filter(c => cleanField(c.val).length > 0).length;
+      badge.innerText = `${okCount}/10 trường`;
+      badge.className = okCount >= 8
+        ? 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800'
+        : 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900';
+
+      content.innerHTML = checks.map(c => {
+        const ok = cleanField(c.val).length > 0;
+        return `<div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-0.5 last:border-b-0">
+          <span class="text-slate-600">${ok ? '✅' : '❌'} ${c.label}</span>
+          <span class="font-semibold ${ok ? 'text-slate-900' : 'text-red-500'} truncate max-w-[185px]" title="${c.val || 'Thiếu'}">${c.val || 'Thiếu'}</span>
+        </div>`;
+      }).join('') + (warnings.length ? `<div class="mt-1 text-[10px] text-amber-800 bg-amber-50 p-1 rounded border border-amber-200">⚠️ ${warnings.join(' | ')}</div>` : '');
+    }
+
+    async function reReadSingleSlot(slotKey) {
+      const photo = slotPhotos[slotKey];
+      if (!photo) return;
+      saveApiKeySettings(true);
+      const type = photo.aiType || SLOT_META[slotKey].aiType;
+      toast(`Đang đọc lại AI riêng "${SLOT_META[slotKey].label}"...`, 'info');
+      try {
+        const { text } = await callWithFallbackModels([{
+          role: 'user',
+          parts: [
+            { text: buildSlotPrompt(type) },
+            { inlineData: { mimeType: 'image/jpeg', data: photo.dataUrl.split(',')[1] } }
+          ]
+        }], true);
+        const parsed = safeParseJSON(text, false);
+        appendLog(`Đọc lại riêng [${slotKey}]: ${JSON.stringify(parsed.data)}`);
+        if (!lastOcrBuckets[type]) lastOcrBuckets[type] = {};
+        Object.keys(parsed.data || {}).forEach(k => {
+          const c = cleanField(parsed.data[k]);
+          if (c) lastOcrBuckets[type][k] = c;
+        });
+        const warnings = mergeBucketsToState(lastOcrBuckets);
+        renderAllSlots();
+        renderExtractionChecklist(warnings);
+        toast(`Đã đọc lại xong "${SLOT_META[slotKey].label}"!`, 'success');
+      } catch (err) {
+        toast('Lỗi đọc lại AI: ' + err.message, 'error');
+      }
+    }
+
+    /*************************************************************************
+     * 8. CÔNG THỨC TÍNH GIÁ KHÓA CỨNG KHỚP EXCEL SUNRAY
+     *************************************************************************/
+    function calcUnitPriceSunray(costVat) {
+      if (!costVat || costVat <= 0) return { exVat: 0, unitPrice: 0 };
+      const heSo = safePositiveNum(config.heSo, DEFAULT_CONFIG.heSo) || DEFAULT_CONFIG.heSo;
+      const profitPct = safePositiveNum(config.profitPct, DEFAULT_CONFIG.profitPct);
+      const exVat = Math.round(costVat * heSo * (1 + profitPct / 100));
+      const unitPrice = config.inclVat ? Math.round(exVat * 1.08) : exVat;
+      return { exVat, unitPrice };
+    }
+
+    function updateFormulaDisplay() {
+      const heSo = safePositiveNum(config.heSo, DEFAULT_CONFIG.heSo) || DEFAULT_CONFIG.heSo;
+      const profitMul = 1 + safePositiveNum(config.profitPct, DEFAULT_CONFIG.profitPct) / 100;
+      const f = (n) => n.toFixed(2).replace('.', ',');
+      document.getElementById('formulaPreviewText').innerText =
+        `exVat = round(gốc × ${f(heSo)} × ${f(profitMul)})${config.inclVat ? ' • Tổng PT = TT + round(TT × 8%)' : ' (Chưa VAT)'}`;
+    }
+
+    function saveConfigAndRecalc() {
+      const h = parseFloat(document.getElementById('cfgFactor1').value);
+      config.heSo = Number.isFinite(h) && h > 0 ? h : DEFAULT_CONFIG.heSo;
+      config.profitPct = safePositiveNum(document.getElementById('cfgProfitPct').value, DEFAULT_CONFIG.profitPct);
+      config.inclVat = document.getElementById('cfgIncludeVat').checked;
+      saveStorage(); updateFormulaDisplay(); recalcPartsFromModel();
+    }
+
+    function resetPriceConfigDefault() {
+      config = { ...DEFAULT_CONFIG };
+      document.getElementById('cfgFactor1').value = config.heSo;
+      document.getElementById('cfgProfitPct').value = config.profitPct;
+      document.getElementById('cfgIncludeVat').checked = config.inclVat;
+      document.getElementById('cfgLaborCost').value = config.laborFee;
+      saveStorage(); updateFormulaDisplay(); recalcPartsFromModel();
+      toast('Đã đặt lại mặc định: 1,28 / 19% / VAT 8% / công 300.000đ', 'success');
+    }
+
+    function onLaborChange(val) { config.laborFee = safePositiveNum(val, 0); saveStorage(); updateTotals(); }
+
+    function lookupPartCost(codeStr) {
+      if (!codeStr) return 0;
+      const tokens = String(codeStr).split(/[,\/]+/).map(s => s.trim()).filter(Boolean);
+      for (const tk of tokens) { if (priceDB[tk] > 0) return Number(priceDB[tk]); }
+      return 0;
+    }
+
+    /*************************************************************************
+     * 9. CHỌN MODEL XE, BẢNG PHỤ TÙNG & BẢNG GIÁ GỐC
+     *************************************************************************/
+    function populateModelSelect(filter = '') {
+      const sel = document.getElementById('modelSelect');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">-- Chọn Model xe JAC --</option>';
+      const kw = filter.trim().toLowerCase();
+      JAC_MODELS.forEach(m => {
+        const txt = `${m.id}. ${m.displayName} (${m.engine})`;
+        if (!kw || txt.toLowerCase().includes(kw) || (m.modelCode || '').toLowerCase().includes(kw)) {
+          const opt = document.createElement('option'); opt.value = m.id; opt.textContent = txt; sel.appendChild(opt);
+        }
+      });
+      if (cur) sel.value = cur;
+    }
+    function filterModelSelect(v) { populateModelSelect(v); }
+
+    function onSelectModel(modelId) {
+      const m = JAC_MODELS.find(x => String(x.id) === String(modelId));
+      const box = document.getElementById('modelNormSummary');
+      if (!m) { box.classList.add('hidden'); return; }
+      state.modelId = m.id;
+      state.modelCode = (m.modelCode || '').toUpperCase();
+      const mcInp = document.getElementById('inputModelCode');
+      if (mcInp) mcInp.value = state.modelCode;
+
+      if (m.id === 19) state.modelName = "N900 PLUS";
+      else if (m.id === 22) state.modelName = "N350SL";
+      else state.modelName = m.displayName.split('-')[0].trim();
+
+      if (!state.engineModel) state.engineModel = m.engine;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="font-bold text-amber-900">${m.displayName}</div>
+        <div>Mã loại file: <b class="text-[#c8102e]">${m.modelCode}</b> | Động cơ: <b>${m.engine}</b></div>
+        <div>Nhớt máy: <b>${m.engineOilQty}L</b> | Hộp số: <b>${m.gearOilQty}L</b> + Cầu: <b>${m.axleOilQty}L</b> = <b>${m.gearOilQty + m.axleOilQty}L</b></div>
+        <div>Lọc nhớt: <b>${m.dispFilter || m.oilFilter}</b>${m.note ? ` • <i>${m.note}</i>` : ''}</div>`;
+      recalcPartsFromModel();
+      syncStateToDOM();
+    }
+
+    function recalcPartsFromModel() {
+      const m = JAC_MODELS.find(x => String(x.id) === String(state.modelId));
+      if (!m) return;
+      const list = [];
+      if (document.getElementById('chkEngOil').checked) {
+        const calc = calcUnitPriceSunray(lookupPartCost('VTMB0004') || 81000);
+        list.push({ name: 'Nhớt máy 机油', code: 'VTMB0004', unit: 'LÍT', qty: m.engineOilQty, exVat: calc.exVat, unitPriceDisp: calc.unitPrice, manualPrice: false, source: 'JAC' });
+      }
+      if (document.getElementById('chkGearAxle').checked) {
+        const calc = calcUnitPriceSunray(lookupPartCost('VTMB0003') || 75600);
+        list.push({ name: 'Nhớt cầu + số 齿轮+变速箱油', code: 'VTMB0003', unit: 'LÍT', qty: m.gearOilQty + m.axleOilQty, gearQty: m.gearOilQty, axleQty: m.axleOilQty, exVat: calc.exVat, unitPriceDisp: calc.unitPrice, manualPrice: false, source: 'JAC' });
+      }
+      if (document.getElementById('chkOilFilter').checked) {
+        const calc = calcUnitPriceSunray(lookupPartCost(m.oilFilter));
+        list.push({ name: 'Lọc nhớt 机虑', code: m.dispFilter || m.oilFilter, unit: 'CÁI', qty: 1, exVat: calc.exVat, unitPriceDisp: calc.unitPrice, manualPrice: false, source: 'JAC' });
+      }
+      if (document.getElementById('chkFineFuel').checked && m.fuelFine) {
+        const calc = calcUnitPriceSunray(lookupPartCost(m.fuelFine));
+        list.push({ name: 'Lọc dầu tinh 柴滤(精)', code: m.fuelFine, unit: 'CÁI', qty: 1, exVat: calc.exVat, unitPriceDisp: calc.unitPrice, manualPrice: false, source: 'JAC' });
+      }
+      if (document.getElementById('chkCoarseFuel').checked && m.fuelCoarse) {
+        const calc = calcUnitPriceSunray(lookupPartCost(m.fuelCoarse));
+        list.push({ name: 'Lọc dầu thô 柴滤(粗)', code: m.fuelCoarse, unit: 'CÁI', qty: 1, exVat: calc.exVat, unitPriceDisp: calc.unitPrice, manualPrice: false, source: 'JAC' });
+      }
+      currentParts = list;
+      renderPartsTable();
+    }
+
+    function parsePartQtySafe(raw) {
+      let s = String(raw == null ? '' : raw).trim().replace(/[^\d.,]/g, '');
+      if (!s) return 0;
+      if (s.includes('.') && s.includes(',')) {
+        s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+      } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+        s = s.replace(/\./g, '');
+      } else if (/^\d{1,3}(,\d{3})+$/.test(s)) {
+        s = s.replace(/,/g, '');
+      } else {
+        s = s.replace(',', '.');
+      }
+      return Math.max(0, Number(s) || 0);
+    }
+
+    function renderPartsTable() {
+      const tbody = document.getElementById('partsTableBody');
+      tbody.innerHTML = '';
+      if (currentParts.length === 0) {
+        tbody.innerHTML = `
+          <tr><td>Nhớt máy 机油</td><td class="field-yellow"></td><td class="field-yellow" style="text-align:center;">LÍT</td><td class="field-yellow"></td><td class="field-yellow"></td><td></td><td class="field-yellow" style="text-align:center;">JAC</td></tr>
+          <tr><td>Nhớt cầu + số 齿轮+变速箱油</td><td class="field-yellow"></td><td class="field-yellow" style="text-align:center;">LÍT</td><td class="field-yellow"></td><td class="field-yellow"></td><td></td><td class="field-yellow" style="text-align:center;">JAC</td></tr>
+          <tr><td>Lọc nhớt 机虑</td><td class="field-yellow"></td><td class="field-yellow" style="text-align:center;">CÁI</td><td class="field-yellow"></td><td class="field-yellow"></td><td></td><td class="field-yellow" style="text-align:center;">JAC</td></tr>`;
+        updateTotals();
+        return;
+      }
+      currentParts.forEach((p, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td contenteditable="true" oninput="currentParts[${idx}].name=this.innerText">${p.name}</td>
+          <td contenteditable="true" class="field-yellow" style="text-align:center;" oninput="currentParts[${idx}].code=this.innerText">${p.code}</td>
+          <td contenteditable="true" class="field-yellow" style="text-align:center;" oninput="currentParts[${idx}].unit=this.innerText">${p.unit}</td>
+          <td contenteditable="true" class="field-yellow" style="text-align:center;" oninput="currentParts[${idx}].qty=parsePartQtySafe(this.innerText); currentParts[${idx}].gearQty=null; currentParts[${idx}].axleQty=null; updateTotals();">${p.qty}</td>
+          <td contenteditable="true" class="field-yellow" style="text-align:right; padding-right:6px;" oninput="currentParts[${idx}].unitPriceDisp=parseVND(this.innerText); currentParts[${idx}].manualPrice=true; updateTotals();">${p.unitPriceDisp ? fmtVND(p.unitPriceDisp) : ''}</td>
+          <td contenteditable="true" style="text-align:right; padding-right:6px;"></td>
+          <td contenteditable="true" class="field-yellow" style="text-align:center;" oninput="currentParts[${idx}].source=this.innerText">${p.source}</td>`;
+        tbody.appendChild(tr);
+      });
+      updateTotals();
+    }
+
+    // Tính chuẩn hóa đơn GTGT: Thành tiền = round(exVat * SL), VAT = round(Thành tiền * 8%) -> Khớp 100% (lệch 0 đồng) với Tab 1 Báo Giá!
+    function updateTotals() {
+      let sumExVat = 0;
+      let sumVat = 0;
+      let partsSum = 0;
+
+      currentParts.forEach(p => {
+        const qty = Number(p.qty || 0);
+        if (!p.manualPrice && config.inclVat && Number(p.exVat) > 0) {
+          // Nếu dòng là Nhớt cầu + số gộp từ 2 cụm (gearQty + axleQty), tính VAT từng cụm giống Tab 1 để khớp tuyệt đối 0 đồng
+          if (Number(p.gearQty) > 0 && Number(p.axleQty) > 0 && Math.abs(qty - (Number(p.gearQty) + Number(p.axleQty))) < 1e-6) {
+            const amt1 = Math.round(Number(p.exVat) * Number(p.gearQty));
+            const vat1 = Math.round(amt1 * 0.08);
+            const amt2 = Math.round(Number(p.exVat) * Number(p.axleQty));
+            const vat2 = Math.round(amt2 * 0.08);
+            sumExVat += amt1 + amt2;
+            sumVat += vat1 + vat2;
+            partsSum += amt1 + vat1 + amt2 + vat2;
+          } else {
+            const amt = Math.round(Number(p.exVat) * qty);
+            const vat = Math.round(amt * 0.08);
+            sumExVat += amt;
+            sumVat += vat;
+            partsSum += amt + vat;
+          }
+        } else {
+          const rowTot = Math.round((Number(p.unitPriceDisp) || 0) * qty);
+          sumExVat += rowTot;
+          partsSum += rowTot;
+        }
+      });
+
+      const labor = Math.round(safePositiveNum(config.laborFee, 0));
+      document.getElementById('f_partsTotal').innerText = fmtVND(partsSum);
+      document.getElementById('f_laborTotal').innerText = fmtVND(labor);
+      document.getElementById('f_grandTotal').innerText = fmtVND(partsSum + labor);
+
+      const summaryEl = document.getElementById('vatBreakdownSummary');
+      if (summaryEl) {
+        if (config.inclVat && sumVat > 0) {
+          summaryEl.innerHTML = `Chưa VAT: <b>${fmtVND(sumExVat)} đ</b> + VAT 8%: <b>${fmtVND(sumVat)} đ</b> = <b>${fmtVND(partsSum)} đ</b> (khớp 0 đ lệch với Tab Báo Giá)`;
+        } else {
+          summaryEl.innerHTML = `Tổng phụ tùng: <b>${fmtVND(partsSum)} đ</b>${config.inclVat ? ' (đã chỉnh tay)' : ' (chưa gồm VAT)'}`;
+        }
+      }
+    }
+
+    // Gửi dữ liệu Đơn Bảo Hành sang Tab 1 (Báo Giá & Xuất Kho) khi đang nhúng chung
+    function pushWarrantyToMainQuote() {
+      if (window.self === window.top) {
+        toast('Tính năng này hoạt động khi mở trong trang tổng hợp Báo Giá & Kho!', 'info');
+        return;
+      }
+      const m = JAC_MODELS.find(x => String(x.id) === String(state.modelId));
+      const rows = [];
+      currentParts.forEach(p => {
+        const exPrice = (!p.manualPrice && Number(p.exVat) > 0)
+          ? Number(p.exVat)
+          : (config.inclVat ? Math.round((Number(p.unitPriceDisp) || 0) / 1.08) : (Number(p.unitPriceDisp) || 0));
+        if (Number(p.gearQty) > 0 && Number(p.axleQty) > 0 && Math.abs(Number(p.qty) - (Number(p.gearQty) + Number(p.axleQty))) < 1e-6) {
+          rows.push({ code: p.code, name: 'Dầu hộp số (VTMB0003)', unit: p.unit, qty: Number(p.gearQty), unitPrice: exPrice });
+          rows.push({ code: p.code, name: 'Dầu cầu (VTMB0003)', unit: p.unit, qty: Number(p.axleQty), unitPrice: exPrice });
+        } else {
+          rows.push({ code: p.code, name: p.name.replace(/[\u4e00-\u9fff()（）]+/g, '').trim() || p.name, unit: p.unit, qty: Number(p.qty) || 1, unitPrice: exPrice });
+        }
+      });
+      const payload = {
+        modelName: m ? m.model : (state.modelName || ''),
+        engineModel: state.engineModel || (m ? m.engine : ''),
+        customerName: state.companyName || state.customerShortName || '',
+        address: state.address || '',
+        phone: state.phone || '',
+        plate: state.licensePlate || '',
+        km: `${state.odoKm || ''}${state.detailDesc ? ' - ' + state.detailDesc : ''}`.trim(),
+        vatPct: config.inclVat ? 8 : 0,
+        laborFee: Math.round(safePositiveNum(config.laborFee, 0)),
+        rows
+      };
+      window.parent.postMessage({ type: 'JAC_PUSH_WARRANTY_TO_QUOTE', payload }, '*');
+      toast('Đã đẩy dữ liệu sang Tab 1 (Báo Giá Bảo Dưỡng)!', 'success');
+    }
+
+    if (window.self !== window.top) {
+      document.body.classList.add('is-embedded');
+    }
+    function onManualTotalEdit() {
+      const p = parseVND(document.getElementById('f_partsTotal').innerText);
+      const l = parseVND(document.getElementById('f_laborTotal').innerText);
+      document.getElementById('f_grandTotal').innerText = fmtVND(p + l);
+    }
+    function onManualLaborEdit() {
+      config.laborFee = parseVND(document.getElementById('f_laborTotal').innerText);
+      document.getElementById('cfgLaborCost').value = config.laborFee;
+      saveStorage(); onManualTotalEdit();
+    }
+
+    function autoMatchModel(hint, engineHint) {
+      const s = `${hint || ''} ${engineHint || ''}`.toUpperCase();
+      if (!s.trim()) return null;
+      if (s.includes('N900 PLUS') || s.includes('N900 E5') || s.includes('N800 E5') || s.includes('B4.5EV210') || s.includes('B45EV210') || s.includes('LE748')) return 19;
+      if (s.includes('N350SL') || s.includes('LE6P0')) return 22;
+      if (s.includes('N350S PRO') || s.includes('N200E5 PRO') || s.includes('N250E5 PRO') || s.includes('N350E5 PRO') || s.includes('LD3CF')) return 15;
+      if (s.includes('N350SE5') || s.includes('N200SE5') || s.includes('N250SE5') || s.includes('N360SE5') || s.includes('HFC4DB3')) return 16;
+      if (s.includes('N350PLUS') || s.includes('N500') || s.includes('N650E5') || s.includes('N750E5') || s.includes('D30TCIE1')) return 4;
+      if (s.includes('A5')) return 17;
+      if (s.includes('N750 E5E') || s.includes('YC4S170')) return 18;
+      if (s.includes('H360 E5') || s.includes('Q25N')) return 20;
+      if (s.includes('DAWOS') || s.includes('YCS04220')) return 21;
+      if (s.includes('ISF3.8') || s.includes('N650 PLUS')) return 3;
+      if (s.includes('N800') || s.includes('N900')) return 2;
+      if (s.includes('N350S') || s.includes('N200S')) return 8;
+      if (s.includes('L250')) return 6;
+      if (s.includes('X150')) return 9;
+      if (s.includes('X125')) return 10;
+      if (s.includes('X5')) return 11;
+      return null;
+    }
+
+    function openPriceModal() { renderPriceModalTable(); document.getElementById('priceModal').classList.replace('hidden', 'flex'); }
+    function closePriceModal() { document.getElementById('priceModal').classList.replace('flex', 'hidden'); recalcPartsFromModel(); }
+    function renderPriceModalTable() {
+      const tbody = document.getElementById('priceModalTableBody');
+      tbody.innerHTML = '';
+      Object.keys(priceDB).sort().forEach(code => {
+        const cost = priceDB[code];
+        const { exVat, unitPrice } = calcUnitPriceSunray(cost);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2 font-mono font-semibold text-slate-800">${code}</td>
+          <td class="p-2 text-right"><input type="number" value="${cost}" onchange="priceDB['${code}']=Number(this.value)||0; saveStorage(); renderPriceModalTable();" class="w-28 text-right border border-slate-300 rounded px-1.5 py-0.5 font-semibold" /></td>
+          <td class="p-2 text-right text-slate-600">${fmtVND(exVat)}</td>
+          <td class="p-2 text-right font-bold text-amber-800">${fmtVND(unitPrice)}</td>
+          <td class="p-2 text-center"><button onclick="delete priceDB['${code}']; saveStorage(); renderPriceModalTable();" class="text-red-500 font-bold">✕</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    function addNewPartPrice() {
+      const c = document.getElementById('newPartCode').value.trim();
+      const p = Number(document.getElementById('newPartPrice').value);
+      if (!c || !p) return toast('Nhập đủ mã phụ tùng và giá gốc!', 'warn');
+      priceDB[c] = p; saveStorage();
+      document.getElementById('newPartCode').value = ''; document.getElementById('newPartPrice').value = '';
+      renderPriceModalTable();
+    }
+    function resetPriceDatabase() { priceDB = { ...DEFAULT_PRICES }; saveStorage(); renderPriceModalTable(); }
+
+    function handleExcelImport(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const wb = XLSX.read(ev.target.result, { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+          let updated = 0;
+          rows.forEach(r => {
+            if (r.length >= 2 && typeof r[0] === 'string' && Number(r[1]) > 0) {
+              priceDB[r[0].trim()] = Number(r[1]);
+              updated++;
+            }
+          });
+          saveStorage(); recalcPartsFromModel();
+          toast(`Đã cập nhật ${updated} mã giá từ Excel!`, 'success');
+        } catch (err) { toast('Lỗi đọc Excel: ' + err.message, 'error'); }
+      };
+      reader.readAsArrayBuffer(file); e.target.value = '';
+    }
+
+    /*************************************************************************
+     * 10. XỬ LÝ ẢNH (HEIC, KÉO-THẢ, NÉN, XOAY, CẮT, LƯỚI 6 Ô & DÁN JSON)
+     *************************************************************************/
+    function setupDropZone() {
+      const dz = document.getElementById('dropZone');
+      if (!dz) return;
+      ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.add('bg-blue-100', 'border-blue-600');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.remove('bg-blue-100', 'border-blue-600');
+        });
+      });
+      dz.addEventListener('drop', e => {
+        if (e.dataTransfer?.files?.length) processImageFiles(e.dataTransfer.files);
+      });
+    }
+
+    function handleMultiImages(e) {
+      if (e.target?.files?.length) processImageFiles(e.target.files);
+      e.target.value = '';
+    }
+
+    function readBlobAsDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Không thể đọc file ảnh.'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function fileToSafeJpegDataUrl(file, maxDim = 2200, quality = 0.92) {
+      let targetBlob = file;
+      const isHeic = /\.heic$|\.heif$/i.test(file.name || '') || /image\/hei[cf]/i.test(file.type || '');
+      if (isHeic && typeof window.heic2any === 'function') {
+        const converted = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+        targetBlob = Array.isArray(converted) ? converted[0] : converted;
+      }
+      const rawUrl = await readBlobAsDataUrl(targetBlob);
+      return await compressDataUrl(rawUrl, maxDim, quality);
+    }
+
+    async function processImageFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      toast(`Đang nạp ${files.length} ảnh...`, 'info', 2500);
+      let okCount = 0;
+      for (const file of files) {
+        try {
+          const dataUrl = await fileToSafeJpegDataUrl(file, 2200, 0.92);
+          uploadedRawImages.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            name: file.name || 'image.jpg',
+            dataUrl,
+            aiType: 'auto'
+          });
+          okCount++;
+        } catch (err) {
+          toast(`Lỗi đọc ảnh "${file.name}": ${err.message}`, 'error');
+        }
+      }
+      renderRawThumbnails();
+      if (okCount > 0) toast(`Đã nạp ${okCount} ảnh chứng từ!`, 'success', 2800);
+    }
+
+    function renderRawThumbnails() {
+      const wrap = document.getElementById('rawThumbnails');
+      const badge = document.getElementById('uploadedCountBadge');
+      if (badge) badge.innerText = `${uploadedRawImages.length} ảnh`;
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      uploadedRawImages.forEach(img => {
+        const card = document.createElement('div');
+        card.className = 'relative bg-white border border-blue-200 rounded-lg overflow-hidden shadow-sm group';
+
+        const thumb = document.createElement('img');
+        thumb.src = img.dataUrl;
+        thumb.alt = img.name;
+        thumb.className = 'w-full h-16 object-cover';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.innerText = '×';
+        delBtn.title = 'Xóa ảnh này';
+        delBtn.className = 'absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center leading-none opacity-90 hover:opacity-100';
+        delBtn.onclick = () => removeRawImage(img.id);
+
+        const sel = document.createElement('select');
+        sel.className = 'w-full text-[9px] font-medium bg-slate-50 border-t border-slate-200 px-1 py-0.5 focus:outline-none';
+        const optEmpty = document.createElement('option');
+        optEmpty.value = '';
+        optEmpty.textContent = TYPE_LABEL_VN[img.aiType] || 'Gán vào ô...';
+        sel.appendChild(optEmpty);
+        Object.keys(SLOT_META).forEach(sk => {
+          const o = document.createElement('option');
+          o.value = sk;
+          o.textContent = `→ ${SLOT_META[sk].label}`;
+          sel.appendChild(o);
+        });
+        sel.onchange = () => {
+          if (sel.value) {
+            assignRawToSlot(img.id, sel.value);
+            sel.value = '';
+          }
+        };
+
+        card.appendChild(thumb);
+        card.appendChild(delBtn);
+        card.appendChild(sel);
+        wrap.appendChild(card);
+      });
+    }
+
+    function removeRawImage(id) {
+      uploadedRawImages = uploadedRawImages.filter(x => x.id !== id);
+      renderRawThumbnails();
+    }
+
+    async function assignRawToSlot(rawId, slotKey) {
+      const raw = uploadedRawImages.find(x => x.id === rawId);
+      if (!raw || !SLOT_META[slotKey]) return;
+      const compressed = await compressDataUrl(raw.dataUrl, 1800, 0.90);
+      raw.aiType = SLOT_META[slotKey].aiType;
+      slotPhotos[slotKey] = {
+        dataUrl: compressed,
+        caption: SLOT_META[slotKey].label,
+        aiType: SLOT_META[slotKey].aiType
+      };
+      renderRawThumbnails();
+      renderAllSlots();
+      toast(`Đã gán ảnh vào ô "${SLOT_META[slotKey].label}"`, 'success', 2400);
+    }
+
+    function triggerSlotUpload(slotKey) {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*,.heic,.HEIC';
+      inp.onchange = async () => {
+        const file = inp.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await fileToSafeJpegDataUrl(file, 1800, 0.90);
+          slotPhotos[slotKey] = {
+            dataUrl,
+            caption: SLOT_META[slotKey].label,
+            aiType: SLOT_META[slotKey].aiType
+          };
+          renderAllSlots();
+          toast(`Đã cập nhật ảnh "${SLOT_META[slotKey].label}"`, 'success', 2500);
+        } catch (err) {
+          toast(`Lỗi tải ảnh: ${err.message}`, 'error');
+        }
+      };
+      inp.click();
+    }
+
+    function renderAllSlots() {
+      Object.keys(SLOT_META).forEach(key => {
+        const td = document.getElementById(`slot-${key}`);
+        if (!td) return;
+        const meta = SLOT_META[key];
+        const photo = slotPhotos[key];
+        td.innerHTML = '';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'photo-slot-wrap';
+
+        if (!photo) {
+          const hint = document.createElement('div');
+          hint.className = 'photo-empty-hint cursor-pointer p-4 rounded-lg border-2 border-dashed border-slate-300 hover:border-blue-400 hover:bg-blue-50/60 transition text-center w-[88%]';
+          hint.style.fontFamily = "'Inter', sans-serif";
+          hint.innerHTML = `<div class="text-xs font-semibold text-slate-600">+ ${meta.label}</div><div class="text-[10px] text-slate-400 mt-1">Bấm để chọn ảnh trực tiếp</div>`;
+          hint.onclick = () => triggerSlotUpload(key);
+          wrap.appendChild(hint);
+        } else {
+          const ctrls = document.createElement('div');
+          ctrls.className = 'photo-slot-controls';
+
+          const mkBtn = (label, cls, fn, title) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `photo-ctrl-btn ${cls || ''}`;
+            b.textContent = label;
+            b.title = title || label;
+            b.onclick = e => { e.stopPropagation(); fn(); };
+            return b;
+          };
+
+          ctrls.appendChild(mkBtn('🤖 Đọc lại', 'ai-btn', () => reReadSingleSlot(key), 'Đọc lại AI riêng ảnh này'));
+          ctrls.appendChild(mkBtn('↻ 90°', '', () => rotateSlotPhoto(key, 90), 'Xoay 90° theo chiều kim đồng hồ'));
+          ctrls.appendChild(mkBtn('✂️ Ngang', '', () => cropSlotLandscape(key), 'Cắt gọn theo khung ngang'));
+          ctrls.appendChild(mkBtn('Thay', '', () => triggerSlotUpload(key), 'Thay ảnh khác'));
+          ctrls.appendChild(mkBtn('✕', '', () => clearSlotPhoto(key), 'Xóa ảnh khỏi ô'));
+
+          const imgEl = document.createElement('img');
+          imgEl.src = photo.dataUrl;
+          imgEl.alt = photo.caption || meta.label;
+
+          const cap = document.createElement('div');
+          cap.className = 'photo-slot-caption px-1';
+          cap.contentEditable = 'true';
+          cap.innerText = photo.caption || meta.label;
+          cap.oninput = () => { if (slotPhotos[key]) slotPhotos[key].caption = cap.innerText; };
+
+          wrap.appendChild(ctrls);
+          wrap.appendChild(imgEl);
+          wrap.appendChild(cap);
+        }
+        td.appendChild(wrap);
+      });
+    }
+
+    async function rotateSlotPhoto(slotKey, deg = 90) {
+      const p = slotPhotos[slotKey];
+      if (!p) return;
+      try {
+        p.dataUrl = await rotateDataUrl(p.dataUrl, deg);
+        renderAllSlots();
+      } catch (err) {
+        toast('Lỗi xoay ảnh: ' + err.message, 'error');
+      }
+    }
+
+    function cropSlotLandscape(slotKey) {
+      const p = slotPhotos[slotKey];
+      if (!p) return;
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const targetRatio = 1.62; // Tỷ lệ ngang gọn cho tem động cơ / số khung
+          let sx = 0, sy = 0, sw = im.width, sh = im.height;
+          if (im.width / im.height < targetRatio) {
+            sh = Math.round(im.width / targetRatio);
+            sy = Math.round((im.height - sh) / 2);
+          } else {
+            sw = Math.round(im.height * targetRatio);
+            sx = Math.round((im.width - sw) / 2);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = sw;
+          canvas.height = sh;
+          canvas.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+          p.dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+          renderAllSlots();
+          toast('Đã cắt gọn khung ngang!', 'success', 2000);
+        } catch (err) {
+          toast('Lỗi cắt ảnh: ' + err.message, 'error');
+        }
+      };
+      im.src = p.dataUrl;
+    }
+
+    function clearSlotPhoto(slotKey) {
+      slotPhotos[slotKey] = null;
+      renderAllSlots();
+    }
+
+    function compressDataUrl(dataUrl, maxDim = 1800, quality = 0.90) {
+      return new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => {
+          let w = im.width, h = im.height;
+          if (Math.max(w, h) > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(im, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        im.onerror = () => reject(new Error('Không thể nén ảnh.'));
+        im.src = dataUrl;
+      });
+    }
+
+    function rotateDataUrl(dataUrl, deg = 90) {
+      return new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => {
+          const norm = ((deg % 360) + 360) % 360;
+          const swap = norm === 90 || norm === 270;
+          const canvas = document.createElement('canvas');
+          canvas.width = swap ? im.height : im.width;
+          canvas.height = swap ? im.width : im.height;
+          const ctx = canvas.getContext('2d');
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate((norm * Math.PI) / 180);
+          ctx.drawImage(im, -im.width / 2, -im.height / 2);
+          resolve(canvas.toDataURL('image/jpeg', 0.90));
+        };
+        im.onerror = () => reject(new Error('Không thể xoay ảnh.'));
+        im.src = dataUrl;
+      });
+    }
+
+    function copyPromptForWeb() {
+      const promptText = `Hãy đọc toàn bộ ảnh chứng từ bảo hành xe tải JAC (Đăng ký xe, Phiếu bảo dưỡng miễn phí, Tem động cơ, Số khung, ODO, Đầu xe) và trả về DUY NHẤT 1 đối tượng JSON (trường nào không thấy để ""):
+{
+  "donVi": "",
+  "diaChi": "",
+  "hoTenKH": "",
+  "dienThoai": "",
+  "modelXe": "",
+  "soLoai": "",
+  "soKhung": "",
+  "soMayFull": "",
+  "modelDongCo": "",
+  "maSoDongCo": "",
+  "bienSo": "",
+  "soKm": "",
+  "ngayMua": "",
+  "ngayCap": "",
+  "ngayBD": "",
+  "baoDuongLan": ""
+}
+Lưu ý: ngày dùng định dạng ngày/tháng/năm ví dụ 15/12/2026; soKm chỉ lấy số nguyên ODO (bỏ TRIP); bienSo bỏ hậu tố (V)/(T); baoDuongLan chỉ ghi "1", "2" hoặc "3".`;
+
+      const ta = document.createElement('textarea');
+      ta.value = promptText;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('Đã copy Prompt! Dán lên Gemini Web kèm bộ ảnh rồi copy JSON quay lại đây.', 'success', 4500);
+      } catch (err) {
+        toast('Không tự copy được, vui lòng thử lại.', 'error');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function openJsonPasteModal() {
+      document.getElementById('jsonPasteModal').classList.replace('hidden', 'flex');
+      document.getElementById('jsonPasteTextarea').focus();
+    }
+
+    function closeJsonPasteModal() {
+      document.getElementById('jsonPasteModal').classList.replace('flex', 'hidden');
+    }
+
+    function applyPastedJson() {
+      const raw = document.getElementById('jsonPasteTextarea').value.trim();
+      if (!raw) return toast('Bạn chưa dán nội dung JSON!', 'warn');
+      try {
+        const parsed = safeParseJSON(raw, false);
+        const obj = parsed.data || {};
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+          throw new Error('JSON phải là dạng đối tượng {...}');
+        }
+
+        const bucketKeys = ['dang_ky_xe', 'phieu_bd', 'tem_may', 'so_khung', 'odo', 'dau_xe', 'tem_cua', 'auto'];
+        const hasNestedBuckets = bucketKeys.some(k => obj[k] && typeof obj[k] === 'object');
+        if (hasNestedBuckets) {
+          bucketKeys.forEach(k => {
+            if (obj[k] && typeof obj[k] === 'object') {
+              if (!lastOcrBuckets[k]) lastOcrBuckets[k] = {};
+              Object.keys(obj[k]).forEach(f => {
+                const c = cleanField(obj[k][f]);
+                if (c) lastOcrBuckets[k][f] = c;
+              });
+            }
+          });
+        } else {
+          if (!lastOcrBuckets.auto) lastOcrBuckets.auto = {};
+          Object.keys(obj).forEach(f => {
+            const c = cleanField(obj[f]);
+            if (c) lastOcrBuckets.auto[f] = c;
+          });
+        }
+
+        const warnings = mergeBucketsToState(lastOcrBuckets);
+        renderAllSlots();
+        renderExtractionChecklist(warnings);
+        closeJsonPasteModal();
+        toast(parsed.repaired ? `Đã tự vá (${parsed.method}) & điền JSON vào đơn!` : 'Đã áp dụng JSON vào đơn!', 'success');
+      } catch (err) {
+        toast('Lỗi đọc JSON: ' + err.message, 'error', 5000);
+      }
+    }
+
+    /*************************************************************************
+     * 11. DỮ LIỆU MẪU N900 E5 - LE748 - 29E-836.77 = 3.711.180đ
+     *************************************************************************/
+    function loadDemoN900Plus() {
+      config = { ...DEFAULT_CONFIG };
+      document.getElementById('cfgFactor1').value = 1.28;
+      document.getElementById('cfgProfitPct').value = 19;
+      document.getElementById('cfgIncludeVat').checked = true;
+      document.getElementById('cfgLaborCost').value = 300000;
+      saveStorage(); updateFormulaDisplay();
+
+      state.dateTop = "15/12/2026";
+      state.serviceDate = "15/12/2026";
+      state.saleDate = "02/12/2026";
+      state.branchCode = "HN";
+      state.claimSeq = "01";
+      state.modelCode = "LE748";
+      state.companyName = "CÔNG TY TNHH THƯƠNG MẠI & VẬN TẢI HỢP THÀNH";
+      state.customerShortName = "A THIỆN";
+      state.address = "Thôn Đổng Viên, Xã Phù Đổng, Hà Nội";
+      state.phone = "0363.222.246";
+      state.engineModel = "B4.5EV210";
+      state.chassisNo = "RRGBBC1D4TB001979";
+      state.engineSerial = "84657113";
+      state.odoKm = "12500";
+      state.licensePlate = "29E-836.77";
+      state.round = "2";
+      state.detailDesc = "Bảo dưỡng lần 2";
+      state.analysisDesc = "Bảo dưỡng lần 2";
+
+      document.getElementById('inputBranchCode').value = "HN";
+      document.getElementById('selMaintRound').value = "2";
+      document.getElementById('inputClaimSeq').value = "01";
+      document.getElementById('inputModelCode').value = "LE748";
+      document.getElementById('inputPlatePreview').value = "29E-836.77";
+      document.getElementById('chkEngOil').checked = true;
+      document.getElementById('chkGearAxle').checked = true;
+      document.getElementById('chkOilFilter').checked = true;
+      document.getElementById('chkFineFuel').checked = false;
+      document.getElementById('chkCoarseFuel').checked = false;
+
+      document.getElementById('modelSelect').value = "19";
+      onSelectModel("19");
+      updateClaimCodeFromInputs();
+      syncStateToDOM();
+      renderExtractionChecklist([]);
+
+      const total = document.getElementById('f_grandTotal').innerText;
+      const vBox = document.getElementById('verifyBadgeBox');
+      vBox.classList.remove('hidden');
+      vBox.className = 'text-[11px] rounded-lg p-2 font-medium border bg-emerald-50 border-emerald-300 text-emerald-800';
+      vBox.innerHTML = `✅ Đã nạp mẫu <b>N900 E5 (LE748 - 29E-836.77)</b> — Tổng <b>${total}đ</b><br/>File: <b>${updateFileNamePreview()}</b>`;
+      toast(`Đã chạy thử N900 E5 - LE748 — Tổng ${total}đ`, 'success');
+    }
+
+    /*************************************************************************
+     * 12. ĐỒNG BỘ 2 CHIỀU, MÃ LOẠI XE & TÊN FILE CHUẨN
+     *************************************************************************/
+    function normalizePlateForFile(raw) {
+      return String(raw || '')
+        .toUpperCase()
+        .replace(/\((V|T|X|D)\)/gi, '')
+        .replace(/[^A-Z0-9.\-]/g, '')
+        .trim() || 'BIENSO';
+    }
+
+    function onManualModelCodeChange(val) {
+      state.modelCode = String(val || '').toUpperCase().replace(/[^A-Z0-9\-]/g, '').trim();
+      updateFileNamePreview();
+    }
+
+    function onManualPlateChange(val) {
+      state.licensePlate = normalizePlateForFile(val) === 'BIENSO' ? '' : normalizePlateForFile(val);
+      const pEl = document.getElementById('f_licensePlate');
+      if (pEl && document.activeElement !== pEl) pEl.innerText = state.licensePlate;
+      updateFileNamePreview();
+    }
+
+    function syncStateToDOM() {
+      const map = {
+        f_dateTop: state.dateTop, f_claimCode: state.claimCode, f_companyName: state.companyName,
+        f_customerShortName: state.customerShortName, f_address: state.address, f_phone: state.phone,
+        f_modelName: state.modelName, f_engineModel: state.engineModel, f_chassisNo: state.chassisNo,
+        f_engineSerial: state.engineSerial, f_odoKm: state.odoKm, f_saleDate: state.saleDate,
+        f_serviceDate: state.serviceDate, f_licensePlate: state.licensePlate,
+        f_detailDesc: state.detailDesc, f_analysisDesc: state.analysisDesc, f_solutionDesc: state.solutionDesc
+      };
+      Object.keys(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.innerText = map[id] || '';
+      });
+      const plateInp = document.getElementById('inputPlatePreview');
+      if (plateInp && document.activeElement !== plateInp) plateInp.value = state.licensePlate || '';
+      const mcInp = document.getElementById('inputModelCode');
+      if (mcInp && document.activeElement !== mcInp) mcInp.value = state.modelCode || '';
+      updateFileNamePreview();
+    }
+
+    function syncFromEditable(key, val) {
+      state[key] = val.trim();
+      if (key === 'serviceDate') {
+        state.dateTop = state.serviceDate;
+        document.getElementById('f_dateTop').innerText = state.serviceDate;
+        updateClaimCodeFromInputs();
+      }
+      if (key === 'dateTop') {
+        updateClaimCodeFromInputs();
+      }
+      if (key === 'licensePlate') {
+        const plateInp = document.getElementById('inputPlatePreview');
+        if (plateInp) plateInp.value = state.licensePlate;
+        updateFileNamePreview();
+      }
+    }
+
+    function onRoundChange(r) {
+      state.round = r;
+      state.detailDesc = `Bảo dưỡng lần ${r}`;
+      state.analysisDesc = `Bảo dưỡng lần ${r}`;
+      document.getElementById('f_detailDesc').innerText = state.detailDesc;
+      document.getElementById('f_analysisDesc').innerText = state.analysisDesc;
+      if (r === '2' || r === '3') {
+        document.getElementById('chkFineFuel').checked = true;
+        document.getElementById('chkCoarseFuel').checked = true;
+        recalcPartsFromModel();
+      }
+      updateFileNamePreview();
+    }
+
+    function updateClaimCodeFromInputs() {
+      const cn = (document.getElementById('inputBranchCode')?.value || 'HN').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'HN';
+      let rawSeq = (document.getElementById('inputClaimSeq')?.value || '01').replace(/[^\d]/g, '') || '01';
+      if (rawSeq.length === 1) rawSeq = '0' + rawSeq;
+      state.branchCode = cn;
+      state.claimSeq = rawSeq;
+      state.claimCode = `VN${getYYMMDD(state.serviceDate || state.dateTop)}-${cn}-${rawSeq}`;
+      const fc = document.getElementById('f_claimCode');
+      if (fc) fc.innerText = state.claimCode;
+      const pv = document.getElementById('previewClaimCodeText');
+      if (pv) pv.innerText = state.claimCode;
+      updateFileNamePreview();
+    }
+
+    function updateFileNamePreview() {
+      const mCode = (state.modelCode || document.getElementById('inputModelCode')?.value || 'JAC').toUpperCase().replace(/[^A-Z0-9\-]/g, '').trim() || 'JAC';
+      const plate = normalizePlateForFile(state.licensePlate);
+      const fname = `${state.claimCode}-BDL${state.round}-${mCode}-${plate}.docx`;
+      const el = document.getElementById('previewFileName');
+      if (el) el.innerText = fname;
+      return fname;
+    }
+
+    function selectRoad(key) {
+      state.road = key;
+      document.querySelectorAll('[data-road]').forEach(sp => {
+        sp.innerText = sp.getAttribute('data-road') === key ? 'X' : ' ';
+        sp.className = sp.getAttribute('data-road') === key ? 'mark-x-active' : '';
+      });
+    }
+    function selectSpeed(key) {
+      state.speed = key;
+      document.querySelectorAll('[data-speed]').forEach(sp => {
+        sp.innerText = sp.getAttribute('data-speed') === key ? 'X' : ' ';
+        sp.className = sp.getAttribute('data-speed') === key ? 'mark-x-active' : '';
+      });
+    }
+    function toggleKeepColorsPrint() { document.body.classList.toggle('keep-colors-print', document.getElementById('chkKeepColorsExport').checked); }
+    function printA4() { toggleKeepColorsPrint(); window.print(); }
+
+    function resetAllForm() {
+      uploadedRawImages = []; lastOcrLog = []; lastOcrBuckets = {};
+      slotPhotos = { front: null, chassis: null, odo: null, engine: null, slip: null, reg: null };
+      currentParts = [];
+      state = {
+        ...state, dateTop: formatToday(), serviceDate: "", saleDate: "",
+        companyName: "", customerShortName: "", address: "", phone: "",
+        modelId: null, modelName: "", engineModel: "", chassisNo: "",
+        engineSerial: "", odoKm: "", licensePlate: "", round: "1",
+        detailDesc: "Bảo dưỡng lần 1", analysisDesc: "Bảo dưỡng lần 1"
+      };
+      document.getElementById('modelSelect').value = '';
+      document.getElementById('modelNormSummary').classList.add('hidden');
+      document.getElementById('verifyBadgeBox').classList.add('hidden');
+      document.getElementById('extractionChecklistBox').classList.add('hidden');
+      document.getElementById('rawLogDetails').classList.add('hidden');
+      renderRawThumbnails(); renderAllSlots(); renderPartsTable(); updateClaimCodeFromInputs(); syncStateToDOM();
+    }
+
+    /*************************************************************************
+     * 13. XUẤT WORD (.DOCX) CHUẨN OPENXML & DỰ PHÒNG .DOC
+     *************************************************************************/
+    function dataUrlToUint8Array(dataUrl) {
+      const bin = atob(dataUrl.split(',')[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+    function getImgSize(dataUrl) { return new Promise(r => { const im = new Image(); im.onload = () => r({ w: im.width, h: im.height }); im.src = dataUrl; }); }
+    function triggerDownload(blob, fname) {
+      if (typeof window.saveAs === 'function') window.saveAs(blob, fname);
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click(); }
+    }
+
+    async function exportWordDocx() {
+      const keepColor = document.getElementById('chkKeepColorsExport').checked;
+      const fname = updateFileNamePreview();
+      if (typeof window.docx === 'undefined') return exportWordFallbackDoc(fname.replace('.docx', '.doc'), keepColor);
+
+      try {
+        toast('Đang xuất file Word (.docx) 3 trang A4...', 'info');
+        const {
+          Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+          WidthType, AlignmentType, VerticalAlign, BorderStyle, ImageRun,
+          Header, Footer, PageNumber, ShadingType, TableLayoutType
+        } = window.docx;
+
+        const cm = v => Math.round(v * 566.929);
+        const yFill = keepColor ? { type: ShadingType.CLEAR, fill: "FFF8C5" } : undefined;
+        const bFill = keepColor ? { type: ShadingType.CLEAR, fill: "E3F0FF" } : undefined;
+        const borderThin = { style: BorderStyle.SINGLE, size: 6, color: "000000" };
+        const cellBorders = { top: borderThin, bottom: borderThin, left: borderThin, right: borderThin };
+
+        const tRun = (text, o = {}) => new TextRun({ text: String(text ?? ''), font: o.font || "Times New Roman", size: o.size || 22, bold: !!o.bold, italics: !!o.italics, color: o.color || "000000", highlight: o.highlight });
+        const cell = (children, o = {}) => new TableCell({
+          columnSpan: o.colSpan, rowSpan: o.rowSpan, shading: o.shading, verticalAlign: o.vAlign || VerticalAlign.CENTER,
+          borders: cellBorders, margins: { top: 60, bottom: 60, left: 90, right: 90 },
+          children: Array.isArray(children) ? children : [new Paragraph({ alignment: o.align || AlignmentType.LEFT, children: [tRun(children, o.run || {})] })]
+        });
+
+        const header = new Header({
+          children: [new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: { top: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }, insideH: { style: BorderStyle.NONE }, insideV: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.SINGLE, size: 12, color: "000000" } },
+            rows: [new TableRow({ children: [
+              new TableCell({ width: { size: 65, type: WidthType.PERCENTAGE }, children: [new Paragraph({ children: [tRun("JAC ", { font: "Arial", size: 42, bold: true, color: "C8102E" }), tRun("MOTORS", { font: "Arial", size: 32, color: "111827" })] })] }),
+              new TableCell({ width: { size: 35, type: WidthType.PERCENTAGE }, verticalAlign: VerticalAlign.BOTTOM, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [tRun("BM-BH-01-02\n20-2-2019", { font: "Arial", size: 18 })] })] })
+            ]})]
+          })]
+        });
+        const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [tRun("- "), new TextRun({ children: [PageNumber.CURRENT], font: "Times New Roman", size: 20 }), tRun(" -")] })] });
+
+        const page1Children = [
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 40 }, children: [tRun("Công ty JAC đơn bồi thường bảo hành", { size: 34, bold: true })] }),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 180 }, children: [tRun("JAC 国际公司保修索赔单", { size: 32, bold: true })] }),
+          new Paragraph({ spacing: { after: 100 }, children: [tRun("Quốc gia (国家): Việt Nam 越南   Date: ", { size: 21 }), tRun(state.dateTop, { size: 21, bold: true, highlight: keepColor ? "cyan" : undefined }), tRun(" (日期)(D/M/Y)   Mã số đơn bồi thường(索赔单号): ", { size: 21 }), tRun(state.claimCode, { size: 21, bold: true })] }),
+          new Table({
+            layout: TableLayoutType.FIXED, width: { size: cm(18.4), type: WidthType.DXA }, columnWidths: [cm(3.8), cm(6.2), cm(4.0), cm(4.4)],
+            rows: [
+              new TableRow({ children: [cell("Đơn vị khách hàng\n用户单位"), cell(state.companyName, { shading: bFill, align: AlignmentType.CENTER, run: { bold: true } }), cell("Họ tên khách hàng\n用户姓名"), cell(state.customerShortName, { shading: bFill, align: AlignmentType.CENTER, run: { bold: true } })] }),
+              new TableRow({ children: [cell("Địa chỉ khách hàng\n用户地址"), cell(state.address, { shading: bFill }), cell("Điện thoại khách hàng\n用户电话"), cell(state.phone, { shading: bFill, align: AlignmentType.CENTER })] }),
+              new TableRow({ children: [cell("Thông tin xe 车辆信息", { colSpan: 4, run: { bold: true } })] }),
+              new TableRow({ children: [cell("Model xe 车型"), cell(state.modelName, { shading: yFill, align: AlignmentType.CENTER, run: { bold: true } }), cell("Model động cơ\n发动机型号"), cell(state.engineModel, { shading: bFill, align: AlignmentType.CENTER, run: { bold: true } })] }),
+              new TableRow({ children: [cell("Số khung 底盘号"), cell(state.chassisNo, { shading: bFill, align: AlignmentType.CENTER, run: { bold: true } }), cell("Mã số động cơ\n发动机号"), cell(state.engineSerial, { shading: bFill, align: AlignmentType.CENTER, run: { bold: true } })] }),
+              new TableRow({ children: [cell("Số (km) đã sử dụng\n行驶里程"), cell(state.odoKm, { shading: bFill, align: AlignmentType.CENTER, run: { bold: true } }), cell("Ngày bán hàng\n销售日期"), cell(state.saleDate, { shading: bFill, align: AlignmentType.CENTER })] }),
+              new TableRow({ children: [cell("Ngày xảy ra sự cố\n故障日期"), cell(state.serviceDate, { shading: bFill, align: AlignmentType.CENTER }), cell("Biển số xe 牌照号"), cell(state.licensePlate, { shading: bFill, align: AlignmentType.CENTER, run: { bold: true } })] }),
+              new TableRow({ height: { value: cm(3.2), rule: "atLeast" }, children: [cell([new Paragraph({ children: [tRun("Nói rõ chi tiết sự cố và đính kèm hình ảnh bộ phận sự cố")] }), new Paragraph({ spacing: { before: 80 }, children: [tRun("详细的故障描述并附故障部位图片:    "), tRun(state.detailDesc, { bold: true })] })], { colSpan: 4, vAlign: VerticalAlign.TOP })] })
+            ]
+          })
+        ];
+
+        const buildPhotoCell = async (key) => {
+          const p = slotPhotos[key]; const meta = SLOT_META[key];
+          if (!p) return new TableCell({ width: { size: cm(9.2), type: WidthType.DXA }, borders: cellBorders, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [tRun(`[${meta.label}]`, { italics: true, color: "64748B", size: 17 })] })] });
+          const dim = await getImgSize(p.dataUrl);
+          const maxW = meta.isLandscape ? 8.3 : 5.8; const maxH = meta.isLandscape ? 6.1 : 6.9;
+          const ratio = Math.min(maxW / (dim.w / 37.795), maxH / (dim.h / 37.795));
+          return new TableCell({
+            width: { size: cm(9.2), type: WidthType.DXA }, borders: cellBorders, verticalAlign: VerticalAlign.CENTER,
+            margins: { top: 30, bottom: 30, left: 30, right: 30 },
+            children: [
+              new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ data: dataUrlToUint8Array(p.dataUrl), transformation: { width: Math.round((dim.w / 37.795) * ratio * 37.795), height: Math.round((dim.h / 37.795) * ratio * 37.795) } })] }),
+              new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20, after: 0 }, children: [tRun(p.caption || meta.label, { italics: true, size: 16 })] })
+            ]
+          });
+        };
+
+        const page2Children = [
+          new Paragraph({ pageBreakBefore: true, spacing: { after: 0 }, children: [tRun("")] }),
+          new Table({
+            layout: TableLayoutType.FIXED, width: { size: cm(18.4), type: WidthType.DXA }, columnWidths: [cm(9.2), cm(9.2)],
+            rows: [
+              new TableRow({ height: { value: cm(7.5), rule: "atLeast" }, children: [await buildPhotoCell('front'), await buildPhotoCell('chassis')] }),
+              new TableRow({ height: { value: cm(7.5), rule: "atLeast" }, children: [await buildPhotoCell('odo'), await buildPhotoCell('engine')] }),
+              new TableRow({ height: { value: cm(7.1), rule: "atLeast" }, children: [await buildPhotoCell('slip'), await buildPhotoCell('reg')] })
+            ]
+          })
+        ];
+
+        const roadLabels = [['town','thị trấn 市区'],['suburb','xa lộ 郊区'],['mountain','miền núi 山区'],['bumpy','đường ổ gà 坑凹路面'],['normal','đường thông thường 一般路面'],['highway','đường cao tốc 速路面']];
+        const speedLabels = [['idle','Tốc độ cầm chừng tại chỗ 原地怠速'],['0-30','0~30KM/h'],['30-60','30KM~60KM/h'],['60-90','60KM~90KM/h'],['over90','Over 90KM/h']];
+        const makeMarkRuns = (prefix, pairs, activeKey) => {
+          const runs = [tRun(prefix, { size: 20 })];
+          pairs.forEach(([k, lbl]) => {
+            runs.push(tRun(` ${lbl}(`, { size: 20 }));
+            runs.push(k === activeKey ? tRun('X', { size: 20, bold: true, highlight: 'yellow' }) : tRun(' ', { size: 20 }));
+            runs.push(tRun(')', { size: 20 }));
+          });
+          return runs;
+        };
+
+        const page3Children = [
+          new Paragraph({ pageBreakBefore: true, spacing: { after: 0 }, children: [tRun("")] }),
+          new Table({
+            layout: TableLayoutType.FIXED, width: { size: cm(18.4), type: WidthType.DXA }, columnWidths: [cm(9.2), cm(9.2)],
+            rows: [
+              new TableRow({ height: { value: cm(1.8), rule: "atLeast" }, children: [
+                cell([new Paragraph({ children: [tRun("Phân tích sự cố 故障原因分", { size: 20 })] }), new Paragraph({ spacing: { before: 60 }, children: [tRun(state.analysisDesc, { bold: true, size: 21 })] })], { vAlign: VerticalAlign.TOP }),
+                cell([new Paragraph({ children: [tRun("Phương án xử lý 处理对策", { size: 20 })] }), new Paragraph({ spacing: { before: 60 }, children: [tRun(state.solutionDesc, { bold: true, size: 21 })] })], { vAlign: VerticalAlign.TOP })
+              ]}),
+              new TableRow({ children: [cell([new Paragraph({ children: makeMarkRuns('Khu vực ô tô sử dụng (车辆行驶路面):', roadLabels, state.road) })], { colSpan: 2 })] }),
+              new TableRow({ children: [cell([new Paragraph({ children: makeMarkRuns('Tốc độ xe lúc sự cố 故障时车速:', speedLabels, state.speed) })], { colSpan: 2 })] })
+            ]
+          }),
+          new Paragraph({ spacing: { before: 0, after: 0 }, children: [] }),
+          new Table({
+            layout: TableLayoutType.FIXED, width: { size: cm(18.4), type: WidthType.DXA }, columnWidths: [cm(4.2), cm(4.2), cm(1.5), cm(1.3), cm(2.7), cm(2.3), cm(2.2)],
+            rows: [
+              new TableRow({ children: [
+                cell("Tên phụ tùng thay đổi\n更换件件名", { align: AlignmentType.CENTER, run: { bold: true, size: 19 } }),
+                cell("Mã số phụ tùng\n件号", { align: AlignmentType.CENTER, run: { bold: true, size: 19 } }),
+                cell("Đơn vị\n单", { align: AlignmentType.CENTER, run: { bold: true, size: 19 } }),
+                cell("SL\n数量", { align: AlignmentType.CENTER, run: { bold: true, size: 19 } }),
+                cell("FOB đơn giá\nFOB 单价", { align: AlignmentType.CENTER, run: { bold: true, size: 19 } }),
+                cell("Giờ công\n工时", { align: AlignmentType.CENTER, run: { bold: true, size: 19 } }),
+                cell("Nguồn phụ tùng\n备件来源", { align: AlignmentType.CENTER, run: { bold: true, size: 19 } })
+              ]}),
+              ...currentParts.map(p => new TableRow({
+                children: [
+                  cell(p.name, { run: { size: 20 } }), cell(p.code, { shading: yFill, align: AlignmentType.CENTER, run: { size: 19 } }),
+                  cell(p.unit, { shading: yFill, align: AlignmentType.CENTER, run: { size: 19 } }), cell(String(p.qty), { shading: yFill, align: AlignmentType.CENTER, run: { size: 19 } }),
+                  cell(p.unitPriceDisp ? fmtVND(p.unitPriceDisp) : '', { shading: yFill, align: AlignmentType.RIGHT, run: { size: 19 } }),
+                  cell('', { run: { size: 19 } }), cell(p.source, { shading: yFill, align: AlignmentType.CENTER, run: { size: 19 } })
+                ]
+              }))
+            ]
+          }),
+          new Paragraph({ spacing: { before: 0, after: 0 }, children: [] }),
+          new Table({
+            layout: TableLayoutType.FIXED, width: { size: cm(18.4), type: WidthType.DXA }, columnWidths: [cm(4.4), cm(3.8), cm(5.1), cm(5.1)],
+            rows: [
+              new TableRow({ children: [
+                cell("Chi phí bảo hành (VND) 服务费用(越盾)", { colSpan: 2, run: { bold: true, size: 20 } }),
+                cell("JAC ý kiến bảo hành đại diện:\nJAC 服务代表意见", { rowSpan: 5, vAlign: VerticalAlign.TOP, align: AlignmentType.CENTER, run: { size: 20 } }),
+                cell("Khách hàng ký tên:\n用户签字:", { rowSpan: 5, vAlign: VerticalAlign.TOP, align: AlignmentType.CENTER, run: { size: 20 } })
+              ]}),
+              new TableRow({ children: [cell("Chi phí phụ tùng\n备件金额", { align: AlignmentType.CENTER }), cell(document.getElementById('f_partsTotal').innerText, { shading: yFill, align: AlignmentType.RIGHT, run: { bold: true } })] }),
+              new TableRow({ children: [cell("Chi phí giờ công\n工时金额", { align: AlignmentType.CENTER }), cell(document.getElementById('f_laborTotal').innerText, { shading: yFill, align: AlignmentType.RIGHT, run: { bold: true } })] }),
+              new TableRow({ children: [cell("Tổng 合计", { align: AlignmentType.CENTER, run: { bold: true } }), cell(document.getElementById('f_grandTotal').innerText, { shading: yFill, align: AlignmentType.RIGHT, run: { bold: true } })] }),
+              new TableRow({ children: [cell("Chi phí phê duyệt (VND)\n审核金额 (越盾)", { align: AlignmentType.CENTER }), cell(document.getElementById('f_approvedTotal').innerText)] }),
+              new TableRow({ height: { value: cm(2.6), rule: "atLeast" }, children: [
+                cell("Đánh giá cho điểm của khách hàng\n客户评分", { colSpan: 2, vAlign: VerticalAlign.TOP, align: AlignmentType.CENTER }),
+                cell("Ý kiến phản hồi của khách hàng\n客户反馈意见", { colSpan: 2, vAlign: VerticalAlign.TOP, align: AlignmentType.CENTER })
+              ]})
+            ]
+          }),
+          // Bảng chữ ký cuối 2 cột không viền căn chỉnh chuẩn mẫu BM-BH-01-02
+          new Paragraph({ spacing: { before: 120, after: 0 }, children: [tRun("")] }),
+          new Table({
+            layout: TableLayoutType.FIXED,
+            width: { size: 10432, type: WidthType.DXA },
+            columnWidths: [5216, 5216],
+            borders: {
+              top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+              bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+              left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+              right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+              insideH: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+              insideV: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }
+            },
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 5216, type: WidthType.DXA },
+                    verticalAlign: VerticalAlign.TOP,
+                    borders: { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE } },
+                    margins: { top: 20, bottom: 10, left: 60, right: 60 },
+                    children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0, line: 240 }, children: [tRun("Giám đốc bảo hành 服务经理：", { size: 21 })] })]
+                  }),
+                  new TableCell({
+                    width: { size: 5216, type: WidthType.DXA },
+                    verticalAlign: VerticalAlign.TOP,
+                    borders: { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE } },
+                    margins: { top: 20, bottom: 10, left: 60, right: 60 },
+                    children: [
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 40, line: 240 }, children: [tRun("Người bồi thường đề nghị 索赔员：", { size: 21 })] }),
+                      new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0, line: 240 }, children: [tRun("(ĐẠI LÝ/ CHI NHÁNH )", { bold: true, size: 21 })] })
+                    ]
+                  })
+                ]
+              })
+            ]
+          })
+        ];
+
+        const doc = new Document({
+          sections: [{
+            properties: { page: { size: { width: cm(21.0), height: cm(29.7) }, margin: { top: cm(1.8), bottom: cm(1.1), left: cm(1.3), right: cm(1.3), header: cm(0.6), footer: cm(0.6) } } },
+            headers: { default: header }, footers: { default: footer },
+            children: [...page1Children, ...page2Children, ...page3Children]
+          }]
+        });
+
+        triggerDownload(await Packer.toBlob(doc), fname);
+        toast(`Đã xuất thành công ${fname}!`, 'success');
+      } catch (err) {
+        exportWordFallbackDoc(fname.replace('.docx', '.doc'), keepColor);
+      }
+    }
+
+    function exportWordFallbackDoc(fname, keepColor) {
+      const p1 = document.getElementById('page1').innerHTML;
+      const p2 = document.getElementById('page2').innerHTML;
+      const p3 = document.getElementById('page3').innerHTML;
+      const colorCss = keepColor ? '.field-yellow{background:#FFF8C5;} .field-blue{background:#E3F0FF;}' : '.field-yellow,.field-blue{background:transparent;}';
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:'Times New Roman',serif;font-size:12pt;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid #000;padding:4px 6px;}.photo-slot-controls,.photo-empty-hint{display:none;}${colorCss}</style></head><body>${p1}<br style="page-break-before:always"/>${p2}<br style="page-break-before:always"/>${p3}</body></html>`;
+      triggerDownload(new Blob(['\ufeff', html], { type: 'application/msword' }), fname);
+      toast(`Đã tải file dự phòng ${fname}`, 'success');
+    }
+  </script>
+</body>
+</html>

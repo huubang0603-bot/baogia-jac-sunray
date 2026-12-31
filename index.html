@@ -167,7 +167,7 @@
       }
       body[data-active-tab="quote"] #tab-dealer,
       body[data-active-tab="dealer"] #tab-quote,
-      #tab-models, #tab-inventory, #tab-history, #tab-sync {
+      #tab-warranty, #tab-models, #tab-inventory, #tab-history, #tab-sync {
         display: none !important;
       }
       #print-area,
@@ -233,25 +233,28 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs (6 tab gọn gàng trên 1 hàng) -->
+      <!-- Navigation Tabs (7 tab gọn gàng trên 1 hàng) -->
       <nav class="flex items-center gap-1 flex-wrap">
-        <button onclick="switchTab('quote')" id="tab-btn-quote" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold whitespace-nowrap transition bg-white text-brand-800 shadow-sm">
+        <button onclick="switchTab('quote')" id="tab-btn-quote" class="tab-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition bg-white text-brand-800 shadow-sm">
           1. Báo Giá Bảo Dưỡng
         </button>
-        <button onclick="switchTab('dealer')" id="tab-btn-dealer" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
+        <button onclick="switchTab('dealer')" id="tab-btn-dealer" class="tab-btn px-2 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
           2. Báo Giá Linh Kiện
         </button>
-        <button onclick="switchTab('models')" id="tab-btn-models" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
-          3. Bảng Model (22)
+        <button onclick="switchTab('warranty')" id="tab-btn-warranty" class="tab-btn px-2 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
+          3. Đơn Bảo Hành (AI)
         </button>
-        <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
-          4. Kho &amp; Nhập Excel
+        <button onclick="switchTab('models')" id="tab-btn-models" class="tab-btn px-2 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
+          4. Model (22)
         </button>
-        <button onclick="switchTab('history')" id="tab-btn-history" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
-          5. Lịch Sử
+        <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn px-2 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
+          5. Kho &amp; Excel
         </button>
-        <button onclick="switchTab('sync')" id="tab-btn-sync" class="tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
-          6. Đồng Bộ &amp; Nhúng
+        <button onclick="switchTab('history')" id="tab-btn-history" class="tab-btn px-2 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
+          6. Lịch Sử
+        </button>
+        <button onclick="switchTab('sync')" id="tab-btn-sync" class="tab-btn px-2 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10">
+          7. Đồng Bộ
         </button>
       </nav>
     </div>
@@ -384,9 +387,9 @@
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">VAT đầu vào kho</label>
                 <select id="quote-vat-in" onchange="applyMarkupToQuote()"
                   class="w-full px-2 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white outline-none focus:ring-2 focus:ring-brand-500">
-                  <option value="8" selected>8% (Đã gồm VAT)</option>
+                  <option value="0" selected>0% (Giá chưa VAT)</option>
+                  <option value="8">8% (Đã gồm VAT)</option>
                   <option value="10">10% (Đã gồm VAT)</option>
-                  <option value="0">0% (Chưa VAT)</option>
                 </select>
               </div>
               <div>
@@ -410,7 +413,7 @@
               </div>
             </div>
             <div id="quote-formula-hint" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-              Công thức: <b>Đơn giá (chưa VAT) = (Giá kho ÷ 1.08) × 1.00</b>, sau đó cộng riêng <b>VAT 8%</b>.
+              Công thức: <b>Đơn giá (chưa VAT) = Giá kho × 1.00</b>, sau đó cộng riêng <b>VAT 8%</b>.
             </div>
 
             <div>
@@ -930,7 +933,15 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: BẢNG MODEL XE (22 DÒNG XE 2026) ==================== -->
+    <!-- ==================== TAB 3: ĐƠN BỒI THƯỜNG BẢO HÀNH & BẢO DƯỠNG JAC (AI OCR + WORD) ==================== -->
+    <section id="tab-warranty" class="tab-panel hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" style="height: calc(100vh - 88px); min-height: 680px;">
+        <iframe id="warranty-iframe" data-src="phieu-bao-duong.html" title="Đơn Bồi Thường Bảo Hành &amp; Bảo Dưỡng JAC"
+          class="w-full h-full border-0 block" allow="clipboard-read; clipboard-write"></iframe>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BẢNG MODEL XE (22 DÒNG XE 2026) ==================== -->
     <section id="tab-models" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
@@ -3145,22 +3156,81 @@
       if (activePanel) activePanel.classList.remove("hidden");
 
       document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.className = "tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10";
+        btn.className = "tab-btn px-2 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition text-blue-100 hover:bg-white/10";
       });
       const activeBtn = document.getElementById("tab-btn-" + tabName);
       if (activeBtn) {
-        activeBtn.className = "tab-btn px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold whitespace-nowrap transition bg-white text-brand-800 shadow-sm";
+        activeBtn.className = "tab-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition bg-white text-brand-800 shadow-sm";
       }
 
       if (tabName === "dealer") {
         dealerSyncCustomerToPreview();
         dealerRenderQuoteAndAnalysis();
       }
+      if (tabName === "warranty") {
+        const ifr = document.getElementById("warranty-iframe");
+        if (ifr && !ifr.getAttribute("src")) {
+          ifr.setAttribute("src", ifr.dataset.src || "phieu-bao-duong.html");
+        }
+      }
       if (tabName === "models") renderModelsTable();
       if (tabName === "inventory") renderInventoryTable();
       if (tabName === "history") renderHistoryTable();
       if (tabName === "sync") updateSyncDiagnosticUI();
     }
+
+    // Nhận dữ liệu đẩy từ Tab 3 (Đơn Bảo Hành AI) sang Tab 1 (Báo Giá Bảo Dưỡng & Xuất Kho)
+    window.addEventListener("message", function (ev) {
+      if (!ev || !ev.data || ev.data.type !== "JAC_PUSH_WARRANTY_TO_QUOTE") return;
+      const d = ev.data.payload || {};
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+      setVal("cust-name", d.customerName);
+      setVal("cust-address", d.address);
+      setVal("cust-phone", d.phone);
+      setVal("cust-plate", d.plate);
+      setVal("cust-km", d.km);
+      setVal("quote-vat-in", "0");
+      setVal("quote-markup", "0");
+      setVal("quote-vat", String(d.vatPct != null ? d.vatPct : 8));
+
+      if (d.modelName) {
+        const needle = d.modelName.toLowerCase();
+        const mIdx = appState.models.findIndex(m =>
+          String(m.model || "").toLowerCase().includes(needle) ||
+          needle.includes(String(m.model || "").toLowerCase()) ||
+          (d.engineModel && String(m.engine || "").toLowerCase() === d.engineModel.toLowerCase())
+        );
+        if (mIdx >= 0) {
+          selectedModelIndex = mIdx;
+          renderModelDropdown();
+          updateSelectedModelInfoBox();
+        }
+      }
+
+      const incomingRows = Array.isArray(d.rows) ? d.rows : [];
+      if (incomingRows.length > 0) {
+        quoteRows = incomingRows.map(r => {
+          const inv = resolvePartFromInventory(r.code || "", r.name || "");
+          return {
+            isManual: true,
+            code: r.code || "",
+            name: (inv && inv.found && inv.name) ? inv.name : (r.name || ""),
+            unit: r.unit || (inv && inv.unit) || "Cái",
+            qty: Number(r.qty) || 1,
+            basePrice: Number(r.unitPrice) || 0,
+            costIncludesVat: false,
+            unitPrice: Number(r.unitPrice) || 0,
+            manualPrice: true,
+            trackStock: true
+          };
+        });
+      }
+
+      syncCustomerToPreview();
+      renderQuoteTable();
+      switchTab("quote");
+      showToast("Đã đẩy dữ liệu từ Đơn Bảo Hành sang Tab 1 (khớp 100% giá VAT)!", "success");
+    });
 
     // =========================================================================
     // 8. CHỌN DÒNG XE, CHECKLIST HẠNG MỤC & BẢNG BÁO GIÁ (9 CỘT + VAT 8%)
@@ -3386,7 +3456,7 @@
     }
 
     function getTab1PricingConfig() {
-      const vatIn = Math.max(0, Number(document.getElementById("quote-vat-in")?.value ?? 8) || 0);
+      const vatIn = Math.max(0, Number(document.getElementById("quote-vat-in")?.value ?? 0) || 0);
       const markup = Math.max(0, Number(document.getElementById("quote-markup")?.value) || 0);
       const vatOut = Math.max(0, Number(document.getElementById("quote-vat")?.value) || 0);
       return {
